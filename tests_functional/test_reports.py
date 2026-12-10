@@ -44,17 +44,22 @@ def test_status_report_uses_history_instead_of_current_status(api: httpx.Client)
 
 @pytest.mark.parametrize(
     ('hotel_id', 'date_to', 'status', 'code'),
-    [(1, '2030-07-14', 422, 'invalid_report_period'), (999, '2030-07-18', 404, 'not_found')],
+    [
+        pytest.param(1, '2030-07-14', 422, 'invalid_report_period', id='empty-period'),
+        pytest.param(999, '2030-07-18', 404, 'not_found', id='unknown-hotel'),
+    ],
 )
+@pytest.mark.parametrize('report', ['occupancy', 'booking-value', 'status-changes'])
 def test_report_rejects_invalid_period_or_missing_hotel(
     *,
     api: httpx.Client,
+    report: str,
     hotel_id: int,
     date_to: str,
     status: int,
     code: str,
 ) -> None:
-    response = api.get(f'/api/v1/hotels/{hotel_id}/reports/occupancy', params={**PERIOD, 'date_to': date_to})
+    response = api.get(f'/api/v1/hotels/{hotel_id}/reports/{report}', params={**PERIOD, 'date_to': date_to})
 
     assert response.status_code == status
     assert response.json()['code'] == code

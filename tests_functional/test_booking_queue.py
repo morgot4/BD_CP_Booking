@@ -3,6 +3,7 @@ import subprocess
 from contextlib import AbstractContextManager
 
 import httpx
+import pytest
 
 from tests_functional.support import TestDatabase, publish_job, wait_until
 
@@ -22,6 +23,29 @@ QUEUE_RESULTS_SQL: str = """
 """
 
 Worker = AbstractContextManager[subprocess.Popen[bytes]]
+
+
+@pytest.mark.parametrize(
+    ('room_ids', 'status', 'code'),
+    [
+        pytest.param([2, 2], 422, 'invalid_room_ids', id='duplicate-room-ids'),
+        pytest.param([3], 409, 'rooms_unavailable', id='already-booked-room'),
+    ],
+)
+def test_invalid_booking_request_is_never_enqueued(
+    *,
+    api: httpx.Client,
+    database: TestDatabase,
+    room_ids: list[int],
+    status: int,
+    code: str,
+) -> None:
+    response = api.post(BOOKINGS_URL, json={**BOOKING_REQUEST, 'room_ids': room_ids})
+
+    assert response.status_code == status
+    assert response.json()['code'] == code
+    assert database.fetch(query=QUEUE_RESULTS_SQL) == []
+    assert database.fetch(query='SELECT id FROM pgqueuer') == []
 
 
 def test_enqueue_failure_rolls_back_the_request(*, api: httpx.Client, database: TestDatabase) -> None:
