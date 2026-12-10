@@ -4,7 +4,6 @@ from hotel_booking.domain import (
     AvailableRoom,
     BookingPosition,
     BookingPositionCounts,
-    BookingRequestStatus,
     BookingRoom,
     BookingStatus,
     BookingStatusChange,
@@ -16,7 +15,6 @@ from hotel_booking.domain import (
     Hotel,
     HousekeepingStatus,
     HousekeepingTask,
-    QueuedBookingRequest,
     Rate,
     RateHistoryEntry,
     RateVersion,
@@ -142,14 +140,6 @@ def housekeeping_task_mapper(row: asyncpg.Record) -> HousekeepingTask:
         created_at=row['created_at'],
         started_at=row['started_at'],
         completed_at=row['completed_at'],
-    )
-
-
-def queued_booking_request_mapper(row: asyncpg.Record) -> QueuedBookingRequest:
-    return QueuedBookingRequest(
-        id=row['id'],
-        status=BookingRequestStatus(row['status']),
-        attempts=row['attempts'],
     )
 
 

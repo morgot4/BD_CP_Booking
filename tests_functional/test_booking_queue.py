@@ -1,4 +1,5 @@
 import asyncio
+import json
 import subprocess
 from contextlib import AbstractContextManager
 
@@ -16,10 +17,11 @@ BOOKING_REQUEST: dict[str, object] = {
     'check_in': '2030-07-15',
     'check_out': '2030-07-17',
 }
-QUEUE_RESULTS_SQL: str = """
-    SELECT status, attempts, booking_id, error_code
-    FROM local_queue_booking_request
-    ORDER BY status
+QUEUED_JOBS_SQL: str = 'SELECT id FROM pgqueuer'
+RETRIES_SQL: str = """
+    SELECT job_id FROM pgqueuer_log
+    WHERE entrypoint = 'create_booking' AND status = 'queued' AND traceback IS NOT NULL
+    ORDER BY id
 """
 
 Worker = AbstractContextManager[subprocess.Popen[bytes]]
@@ -44,26 +46,25 @@ def test_invalid_booking_request_is_never_enqueued(
 
     assert response.status_code == status
     assert response.json()['code'] == code
-    assert database.fetch(query=QUEUE_RESULTS_SQL) == []
-    assert database.fetch(query='SELECT id FROM pgqueuer') == []
+    assert database.fetch(query=QUEUED_JOBS_SQL) == []
 
 
-def test_enqueue_failure_rolls_back_the_request(*, api: httpx.Client, database: TestDatabase) -> None:
+def test_enqueue_failure_rolls_back_the_job(*, api: httpx.Client, database: TestDatabase) -> None:
     database.execute("""
         CREATE FUNCTION reject_test_enqueue() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
             RAISE EXCEPTION 'intentional enqueue failure';
         END;
         $$;
-        CREATE TRIGGER reject_test_enqueue BEFORE INSERT ON pgqueuer
+        CREATE TRIGGER reject_test_enqueue AFTER INSERT ON pgqueuer
         FOR EACH ROW EXECUTE FUNCTION reject_test_enqueue();
     """)
 
     response = api.post(BOOKINGS_URL, json=BOOKING_REQUEST)
 
     assert response.status_code == 500
-    assert database.fetch(query=QUEUE_RESULTS_SQL) == []
-    assert database.fetch(query='SELECT id FROM pgqueuer') == []
+    assert database.fetch(query=QUEUED_JOBS_SQL) == []
+    assert database.fetch(query='SELECT job_id FROM pgqueuer_log') == []
 
 
 def test_competing_requests_create_one_booking(
@@ -79,10 +80,7 @@ def test_competing_requests_create_one_booking(
     with worker:
         _wait_for_empty_queue(database)
 
-    assert database.fetch(query=QUEUE_RESULTS_SQL) == [
-        {'status': 'done', 'attempts': 1, 'booking_id': 5, 'error_code': None},
-        {'status': 'rejected', 'attempts': 1, 'booking_id': None, 'error_code': 'rooms_unavailable'},
-    ]
+    assert database.fetch(query=RETRIES_SQL) == []
     assert [booking['id'] for booking in api.get('/api/v1/guests/1/bookings').json()] == [5]
 
 
@@ -94,16 +92,24 @@ def test_redelivery_uses_the_committed_result(*, api: httpx.Client, database: Te
 
     with worker:
         _wait_for_empty_queue(database)
+        cancelled = api.post(f'{BOOKINGS_URL}/5/cancel')
+        assert cancelled.status_code == 200
+        assert cancelled.json()['status'] == 'cancelled'
         asyncio.run(publish_job(database=database, entrypoint=entrypoint, payload=payload))
         _wait_for_empty_queue(database)
 
-    assert database.fetch(query=QUEUE_RESULTS_SQL) == [
-        {'status': 'done', 'attempts': 1, 'booking_id': 5, 'error_code': None},
+    assert database.fetch(query='SELECT id, request_id::text FROM bookings WHERE guest_id = 1') == [
+        {'id': 5, 'request_id': json.loads(payload)['request_id']},
     ]
     assert [booking['id'] for booking in api.get('/api/v1/guests/1/bookings').json()] == [5]
 
 
-def test_worker_retries_a_failed_reservation(*, api: httpx.Client, database: TestDatabase, worker: Worker) -> None:
+def test_worker_rolls_back_a_partial_booking_before_retry(
+    *,
+    api: httpx.Client,
+    database: TestDatabase,
+    worker: Worker,
+) -> None:
     database.execute("""
         CREATE SEQUENCE reservation_attempt;
         CREATE FUNCTION fail_first_reservation() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -114,19 +120,45 @@ def test_worker_retries_a_failed_reservation(*, api: httpx.Client, database: Tes
             RETURN NEW;
         END;
         $$;
-        CREATE TRIGGER fail_first_reservation BEFORE INSERT ON bookings
+        CREATE TRIGGER fail_first_reservation BEFORE INSERT ON booking_rooms
         FOR EACH ROW EXECUTE FUNCTION fail_first_reservation();
     """)
     _submit_booking(api)
+    (job,) = database.fetch(query=QUEUED_JOBS_SQL)
 
     with worker:
         _wait_for_empty_queue(database)
 
-    (result,) = database.fetch(query=QUEUE_RESULTS_SQL)
-    assert result['status'] == 'done'
-    assert result['attempts'] == 2
-    assert result['error_code'] is None
-    assert [booking['id'] for booking in api.get('/api/v1/guests/1/bookings').json()] == [result['booking_id']]
+    assert database.fetch(query=RETRIES_SQL) == [{'job_id': job['id']}]
+    assert database.fetch(query='SELECT last_value FROM reservation_attempt') == [{'last_value': 2}]
+    (booking,) = api.get('/api/v1/guests/1/bookings').json()
+    details = api.get(f'{BOOKINGS_URL}/{booking["id"]}')
+    assert details.status_code == 200
+    assert [room['room_id'] for room in details.json()['rooms']] == [2]
+
+
+def test_pgqueuer_holds_a_job_after_two_retries(*, api: httpx.Client, database: TestDatabase, worker: Worker) -> None:
+    database.execute("""
+        CREATE FUNCTION fail_every_reservation() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            RAISE EXCEPTION 'intentional persistent reservation failure';
+        END;
+        $$;
+        CREATE TRIGGER fail_every_reservation BEFORE INSERT ON bookings
+        FOR EACH ROW EXECUTE FUNCTION fail_every_reservation();
+    """)
+    _submit_booking(api)
+
+    failed_jobs_sql = "SELECT status, attempts FROM pgqueuer WHERE status = 'failed'"
+    with worker:
+        wait_until(
+            ready=lambda: bool(database.fetch(query=failed_jobs_sql)),
+            description='PgQueuer to hold the failed job',
+            timeout=25,
+        )
+
+    assert database.fetch(query=failed_jobs_sql) == [{'status': 'failed', 'attempts': 2}]
+    assert api.get('/api/v1/guests/1/bookings').json() == []
 
 
 def test_booking_checkout_starts_housekeeping_workflow(

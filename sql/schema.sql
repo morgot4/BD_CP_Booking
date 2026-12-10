@@ -44,6 +44,7 @@ CREATE TABLE bookings (
     guest_id BIGINT NOT NULL REFERENCES guests (id),
     status booking_status NOT NULL DEFAULT 'pending',
     created_at TIMESTAMPTZ NOT NULL DEFAULT statement_timestamp(),
+    request_id UUID UNIQUE,
     UNIQUE (hotel_id, id)
 );
 
@@ -93,17 +94,6 @@ CREATE TABLE housekeeping_tasks (
     completed_at TIMESTAMPTZ,
     CHECK (started_at >= created_at),
     CHECK (completed_at >= started_at)
-);
-
-CREATE TABLE local_queue_booking_request (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done', 'rejected', 'failed')),
-    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT statement_timestamp(),
-    finished_at TIMESTAMPTZ,
-    booking_id BIGINT UNIQUE REFERENCES bookings (id),
-    error_code TEXT,
-    error_message TEXT
 );
 
 CREATE INDEX bookings_hotel_status_idx ON bookings (hotel_id, status, id);

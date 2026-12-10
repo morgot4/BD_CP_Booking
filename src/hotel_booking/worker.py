@@ -1,9 +1,10 @@
 import asyncio
 import logging
 from datetime import timedelta
+from functools import partial
 
 import asyncpg
-from pgqueuer import AsyncpgDriver, Job, PgQueuer, RetryRequested
+from pgqueuer import AsyncpgDriver, DatabaseRetryEntrypointExecutor, Job, PgQueuer
 
 from hotel_booking.db import get_database_url, open_pool
 from hotel_booking.services.jobs import CREATE_BOOKING_ENTRYPOINT, process_booking_request_callback
@@ -24,7 +25,11 @@ async def _run_queue(pool: asyncpg.Pool) -> None:
     connection = await asyncpg.connect(get_database_url())
     queue = PgQueuer(AsyncpgDriver(connection))
 
-    @queue.entrypoint(CREATE_BOOKING_ENTRYPOINT, on_failure='hold')
+    @queue.entrypoint(
+        CREATE_BOOKING_ENTRYPOINT,
+        on_failure='hold',
+        executor_factory=partial(DatabaseRetryEntrypointExecutor, max_attempts=2, initial_delay=timedelta(seconds=5)),
+    )
     async def handle_booking(job: Job) -> None:
         await _consume_booking(pool=pool, job=job)
 
@@ -37,13 +42,8 @@ async def _run_queue(pool: asyncpg.Pool) -> None:
 async def _consume_booking(*, pool: asyncpg.Pool, job: Job) -> None:
     if job.payload is None:
         raise ValueError('Booking job payload is missing')
-    try:
-        async with pool.acquire() as connection:
-            delay = await process_booking_request_callback(connection=connection, payload=job.payload)
-    except (asyncpg.PostgresError, asyncpg.InterfaceError, OSError, TimeoutError) as exc:
-        raise RetryRequested(delay=DEQUEUE_TIMEOUT, reason='Booking database operation did not commit') from exc
-    if delay is not None:
-        raise RetryRequested(delay=delay, reason='The booking transaction failed and was rolled back')
+    async with pool.acquire() as connection:
+        await process_booking_request_callback(connection=connection, payload=job.payload)
 
 
 def main() -> None:

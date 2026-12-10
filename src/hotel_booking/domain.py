@@ -30,19 +30,6 @@ class HousekeepingStatus(StrEnum):
     """Cleaning is complete."""
 
 
-class BookingRequestStatus(StrEnum):
-    """Lifecycle of an internal booking request."""
-
-    pending = 'pending'
-    """The request is waiting for processing or retry."""
-    done = 'done'
-    """The booking was created."""
-    rejected = 'rejected'
-    """A booking rule prevented the reservation."""
-    failed = 'failed'
-    """The request reached its processing attempt limit."""
-
-
 @dataclass(frozen=True, slots=True)
 class Hotel:
     """Hotel catalog entry."""
@@ -177,18 +164,6 @@ class BookingRequest:
     """First night of the stay."""
     check_out: date
     """Departure date, excluded from the stay."""
-
-
-@dataclass(frozen=True, slots=True)
-class QueuedBookingRequest:
-    """Processing state stored for a queued booking."""
-
-    id: int
-    """Internal request identifier."""
-    status: BookingRequestStatus
-    """Current processing status."""
-    attempts: int
-    """Number of completed processing attempts."""
 
 
 @dataclass(frozen=True, slots=True)

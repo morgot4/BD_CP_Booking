@@ -1,4 +1,5 @@
 from datetime import date
+from uuid import UUID
 
 import asyncpg
 
@@ -51,11 +52,27 @@ async def has_conflict(
     )
 
 
-async def create_booking(*, connection: asyncpg.Connection, hotel_id: int, guest_id: int) -> int:
+async def booking_exists_for_request(*, connection: asyncpg.Connection, request_id: UUID) -> bool:
+    return await connection.fetchval('SELECT EXISTS (SELECT 1 FROM bookings WHERE request_id = $1)', request_id)
+
+
+async def create_booking(
+    *,
+    connection: asyncpg.Connection,
+    hotel_id: int,
+    guest_id: int,
+    request_id: UUID,
+) -> int | None:
     return await connection.fetchval(
-        'INSERT INTO bookings (hotel_id, guest_id) VALUES ($1, $2) RETURNING id',
+        """
+        INSERT INTO bookings (hotel_id, guest_id, request_id)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (request_id) DO NOTHING
+        RETURNING id
+        """,
         hotel_id,
         guest_id,
+        request_id,
     )
 
 

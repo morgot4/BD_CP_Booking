@@ -1,3 +1,5 @@
+from uuid import UUID
+
 import asyncpg
 
 from hotel_booking.domain import (
@@ -55,17 +57,19 @@ async def quote_available_rooms(*, connection: asyncpg.Connection, request: Book
     return prices
 
 
-async def create_booking(*, connection: asyncpg.Connection, request: BookingRequest) -> int:
+async def create_booking(*, connection: asyncpg.Connection, request: BookingRequest, request_id: UUID) -> None:
     """Reserve rooms inside the worker transaction."""
     validate_request(request)
     await catalog.require_guest(connection=connection, guest_id=request.guest_id)
     await catalog_repo.lock_rooms(connection=connection, room_ids=request.room_ids)
+    if await booking_repo.booking_exists_for_request(connection=connection, request_id=request_id):
+        return
     prices = await quote_available_rooms(connection=connection, request=request)
     booking_id = await booking_repo.create_booking(
-        connection=connection,
-        hotel_id=request.hotel_id,
-        guest_id=request.guest_id,
+        connection=connection, hotel_id=request.hotel_id, guest_id=request.guest_id, request_id=request_id
     )
+    if booking_id is None:
+        return
     await booking_repo.create_positions(
         connection=connection,
         booking_id=booking_id,
@@ -80,7 +84,6 @@ async def create_booking(*, connection: asyncpg.Connection, request: BookingRequ
         previous_status=None,
         new_status=BookingStatus.pending,
     )
-    return booking_id
 
 
 async def get_booking(*, connection: asyncpg.Connection, booking_id: int) -> BookingDetails:

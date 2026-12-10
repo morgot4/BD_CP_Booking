@@ -1,13 +1,12 @@
 BEGIN;
 
-LOCK TABLE hotels, room_types, guests, local_queue_booking_request IN SHARE ROW EXCLUSIVE MODE;
+LOCK TABLE hotels, room_types, guests IN SHARE ROW EXCLUSIVE MODE;
 
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM hotels)
        OR EXISTS (SELECT 1 FROM room_types)
-       OR EXISTS (SELECT 1 FROM guests)
-       OR EXISTS (SELECT 1 FROM local_queue_booking_request) THEN
+       OR EXISTS (SELECT 1 FROM guests) THEN
         RAISE EXCEPTION 'Load demo data into an empty hotel_booking database';
     END IF;
 END;
