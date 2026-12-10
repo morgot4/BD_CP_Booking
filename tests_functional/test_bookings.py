@@ -64,6 +64,7 @@ def test_booking_history_contains_ordered_transitions(api: httpx.Client) -> None
         ('confirmed', 'checked_in'),
         ('checked_in', 'checked_out'),
     ]
+    assert [event['changed_by'] for event in response.json()] == [None, 1, 1, 1]
 
 
 def test_booking_history_requires_existing_booking(api: httpx.Client) -> None:
@@ -83,7 +84,7 @@ def test_decision_is_saved_in_current_status_and_history(
     decision: str,
     total_amount: str,
 ) -> None:
-    response = api.patch(f'{API}/bookings/4/decision', json={'decision': decision})
+    response = api.patch(f'{API}/bookings/4/decision', json={'decision': decision, 'staff_id': 5})
 
     assert response.status_code == 200
     assert response.json()['status'] == decision
@@ -91,6 +92,7 @@ def test_decision_is_saved_in_current_status_and_history(
     history = api.get(f'{API}/bookings/4/history')
     assert history.status_code == 200
     assert [event['new_status'] for event in history.json()] == ['pending', decision]
+    assert [event['changed_by'] for event in history.json()] == [None, 5]
 
 
 def test_cancel_booking_releases_its_rooms(api: httpx.Client) -> None:

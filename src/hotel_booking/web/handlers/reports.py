@@ -6,7 +6,13 @@ from fastapi import APIRouter, Query
 from hotel_booking.services import reports
 from hotel_booking.web.dependencies import Connection, PathId
 from hotel_booking.web.mappers import response_list_mapper
-from hotel_booking.web.schemas import BookingValueResponse, DailyOccupancyResponse, DailyStatusChangesResponse
+from hotel_booking.web.schemas import (
+    BookingValueResponse,
+    DailyOccupancyResponse,
+    DailyPaymentsResponse,
+    DailyStatusChangesResponse,
+    StaffActivityResponse,
+)
 
 ReportStart = Annotated[date, Query(description='Первый день периода.', examples=['2030-07-14'])]
 ReportEnd = Annotated[date, Query(description='Первый день после периода.', examples=['2030-07-18'])]
@@ -57,3 +63,21 @@ async def booking_status_changes_by_day(
         connection=connection, hotel_id=hotel_id, date_from=date_from, date_to=date_to
     )
     return response_list_mapper(model=DailyStatusChangesResponse, entities=changes)
+
+
+@router.get('/payments', summary='Платежи и возвраты по дням')
+async def payments_by_day(
+    *, connection: Connection, hotel_id: PathId, date_from: ReportStart, date_to: ReportEnd
+) -> list[DailyPaymentsResponse]:
+    days = await reports.payments_by_day(connection=connection, hotel_id=hotel_id, date_from=date_from, date_to=date_to)
+    return response_list_mapper(model=DailyPaymentsResponse, entities=days)
+
+
+@router.get('/staff-activity', summary='Действия сотрудников за период')
+async def staff_activity(
+    *, connection: Connection, hotel_id: PathId, date_from: ReportStart, date_to: ReportEnd
+) -> list[StaffActivityResponse]:
+    activities = await reports.staff_activity(
+        connection=connection, hotel_id=hotel_id, date_from=date_from, date_to=date_to
+    )
+    return response_list_mapper(model=StaffActivityResponse, entities=activities)

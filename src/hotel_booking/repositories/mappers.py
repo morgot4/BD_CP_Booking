@@ -15,6 +15,7 @@ from hotel_booking.domain import (
     Hotel,
     HousekeepingStatus,
     HousekeepingTask,
+    LockedBooking,
     Rate,
     RateHistoryEntry,
     RateVersion,
@@ -22,6 +23,18 @@ from hotel_booking.domain import (
     RoomQuote,
     RoomStay,
     RoomType,
+    StaffActivity,
+    StaffRole,
+)
+from hotel_booking.finance import (
+    BookingBalance,
+    DailyPayments,
+    Payment,
+    PaymentMethod,
+    PaymentStatus,
+    Refund,
+    RefundReason,
+    RefundStatus,
 )
 
 
@@ -34,11 +47,17 @@ def room_type_mapper(row: asyncpg.Record) -> RoomType:
 
 
 def room_mapper(row: asyncpg.Record) -> Room:
-    return Room(id=row['id'], hotel_id=row['hotel_id'], room_type_id=row['room_type_id'], number=row['number'])
+    return Room(
+        id=row['id'],
+        hotel_id=row['hotel_id'],
+        room_type_id=row['room_type_id'],
+        number=row['number'],
+        decommissioned_on=row['decommissioned_on'],
+    )
 
 
 def guest_mapper(row: asyncpg.Record) -> Guest:
-    return Guest(id=row['id'], full_name=row['full_name'], email=row['email'])
+    return Guest(id=row['id'], full_name=row['full_name'], email=row['email'], phone=row['phone'])
 
 
 def rate_mapper(row: asyncpg.Record) -> Rate:
@@ -59,7 +78,13 @@ def rate_history_mapper(row: asyncpg.Record) -> RateHistoryEntry:
 
 
 def room_quote_mapper(row: asyncpg.Record) -> RoomQuote:
-    return RoomQuote(room_id=row['room_id'], capacity=row['capacity'], nightly_rate=row['nightly_rate'])
+    return RoomQuote(
+        room_id=row['room_id'],
+        capacity=row['capacity'],
+        nightly_rate=row['nightly_rate'],
+        decommissioned_on=row['decommissioned_on'],
+        has_conflict=row['has_conflict'],
+    )
 
 
 def available_room_mapper(row: asyncpg.Record) -> AvailableRoom:
@@ -81,6 +106,7 @@ def booking_summary_mapper(row: asyncpg.Record) -> BookingSummary:
         id=row['id'],
         guest_id=row['guest_id'],
         hotel_id=row['hotel_id'],
+        guest_count=row['guest_count'],
         status=BookingStatus(row['status']),
         created_at=row['created_at'],
         total_amount=row['total_amount'],
@@ -89,6 +115,10 @@ def booking_summary_mapper(row: asyncpg.Record) -> BookingSummary:
 
 def booking_position_mapper(row: asyncpg.Record) -> BookingPosition:
     return BookingPosition(room_id=row['room_id'], cancelled_at=row['cancelled_at'])
+
+
+def locked_booking_mapper(row: asyncpg.Record) -> LockedBooking:
+    return LockedBooking(hotel_id=row['hotel_id'], status=BookingStatus(row['status']))
 
 
 def booking_room_mapper(row: asyncpg.Record) -> BookingRoom:
@@ -112,6 +142,7 @@ def booking_history_mapper(row: asyncpg.Record) -> BookingStatusChange:
         previous_status=BookingStatus(previous_status) if previous_status is not None else None,
         new_status=BookingStatus(row['new_status']),
         changed_at=row['changed_at'],
+        changed_by=row['changed_by'],
     )
 
 
@@ -126,6 +157,8 @@ def room_stay_mapper(row: asyncpg.Record) -> RoomStay:
         room_id=row['room_id'],
         checked_in_at=row['checked_in_at'],
         checked_out_at=row['checked_out_at'],
+        checked_in_by=row['checked_in_by'],
+        checked_out_by=row['checked_out_by'],
     )
 
 
@@ -140,6 +173,7 @@ def housekeeping_task_mapper(row: asyncpg.Record) -> HousekeepingTask:
         created_at=row['created_at'],
         started_at=row['started_at'],
         completed_at=row['completed_at'],
+        assigned_to=row['assigned_to'],
     )
 
 
@@ -166,4 +200,67 @@ def status_changes_mapper(row: asyncpg.Record) -> DailyBookingStatusChanges:
         event_date=row['event_date'],
         status=BookingStatus(row['status']),
         event_count=row['event_count'],
+    )
+
+
+def payment_mapper(row: asyncpg.Record) -> Payment:
+    return Payment(
+        id=row['id'],
+        booking_id=row['booking_id'],
+        amount=row['amount'],
+        method=PaymentMethod(row['method']),
+        status=PaymentStatus(row['status']),
+        provider_ref=row['provider_ref'],
+        accepted_by=row['accepted_by'],
+        created_at=row['created_at'],
+        completed_at=row['completed_at'],
+    )
+
+
+def refund_mapper(row: asyncpg.Record) -> Refund:
+    return Refund(
+        id=row['id'],
+        booking_id=row['booking_id'],
+        payment_id=row['payment_id'],
+        room_id=row['room_id'],
+        amount=row['amount'],
+        reason=RefundReason(row['reason']),
+        status=RefundStatus(row['status']),
+        provider_ref=row['provider_ref'],
+        processed_by=row['processed_by'],
+        created_at=row['created_at'],
+        completed_at=row['completed_at'],
+    )
+
+
+def booking_balance_mapper(row: asyncpg.Record) -> BookingBalance:
+    return BookingBalance(
+        total_amount=row['total_amount'],
+        paid_amount=row['paid_amount'],
+        pending_amount=row['pending_amount'],
+        refunded_amount=row['refunded_amount'],
+        balance_due=row['balance_due'],
+    )
+
+
+def daily_payments_mapper(row: asyncpg.Record) -> DailyPayments:
+    return DailyPayments(
+        event_date=row['event_date'],
+        paid_amount=row['paid_amount'],
+        refunded_amount=row['refunded_amount'],
+        net_amount=row['net_amount'],
+    )
+
+
+def staff_activity_mapper(row: asyncpg.Record) -> StaffActivity:
+    return StaffActivity(
+        staff_id=row['staff_id'],
+        full_name=row['full_name'],
+        role=StaffRole(row['role']),
+        status_changes=row['status_changes'],
+        check_ins=row['check_ins'],
+        check_outs=row['check_outs'],
+        cleanings_completed=row['cleanings_completed'],
+        cash_payments=row['cash_payments'],
+        refunds_completed=row['refunds_completed'],
     )

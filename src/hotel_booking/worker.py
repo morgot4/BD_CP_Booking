@@ -7,7 +7,12 @@ import asyncpg
 from pgqueuer import AsyncpgDriver, DatabaseRetryEntrypointExecutor, Job, PgQueuer
 
 from hotel_booking.db import get_database_url, open_pool
-from hotel_booking.services.jobs import CREATE_BOOKING_ENTRYPOINT, process_booking_request_callback
+from hotel_booking.services.jobs import (
+    LEGACY_CREATE_BOOKING_ENTRYPOINT,
+    NOTIFY_BOOKING_RESERVED_ENTRYPOINT,
+    process_booking_reserved,
+    process_legacy_booking,
+)
 
 LOGGER: logging.Logger = logging.getLogger(__name__)
 DEQUEUE_TIMEOUT: timedelta = timedelta(seconds=2)
@@ -24,12 +29,10 @@ async def run_worker() -> None:
 async def _run_queue(pool: asyncpg.Pool) -> None:
     connection = await asyncpg.connect(get_database_url())
     queue = PgQueuer(AsyncpgDriver(connection))
+    retry_executor = partial(DatabaseRetryEntrypointExecutor, max_attempts=2, initial_delay=timedelta(seconds=5))
 
-    @queue.entrypoint(
-        CREATE_BOOKING_ENTRYPOINT,
-        on_failure='hold',
-        executor_factory=partial(DatabaseRetryEntrypointExecutor, max_attempts=2, initial_delay=timedelta(seconds=5)),
-    )
+    @queue.entrypoint(LEGACY_CREATE_BOOKING_ENTRYPOINT, on_failure='hold', executor_factory=retry_executor)
+    @queue.entrypoint(NOTIFY_BOOKING_RESERVED_ENTRYPOINT, on_failure='hold', executor_factory=retry_executor)
     async def handle_booking(job: Job) -> None:
         await _consume_booking(pool=pool, job=job)
 
@@ -43,7 +46,10 @@ async def _consume_booking(*, pool: asyncpg.Pool, job: Job) -> None:
     if job.payload is None:
         raise ValueError('Booking job payload is missing')
     async with pool.acquire() as connection:
-        await process_booking_request_callback(connection=connection, payload=job.payload)
+        if job.entrypoint == NOTIFY_BOOKING_RESERVED_ENTRYPOINT:
+            await process_booking_reserved(connection=connection, payload=job.payload)
+        else:
+            await process_legacy_booking(connection=connection, payload=job.payload)
 
 
 def main() -> None:

@@ -15,6 +15,7 @@ from hotel_booking.web.schemas import (
     RateHistoryResponse,
     RateRequest,
     RateVersionResponse,
+    RoomDecommissionRequest,
     RoomRequest,
     RoomResponse,
     RoomTypeRequest,
@@ -118,6 +119,16 @@ async def list_available_rooms(
     return response_list_mapper(model=AvailableRoomResponse, entities=rooms)
 
 
+@router.post('/hotels/{hotel_id}/rooms/{room_id}/decommission', summary='Изменить дату вывода номера из фонда')
+async def decommission_room(
+    *, connection: Connection, hotel_id: PathId, room_id: PathId, request: RoomDecommissionRequest
+) -> RoomResponse:
+    room = await catalog.decommission_room(
+        connection=connection, hotel_id=hotel_id, room_id=room_id, decommissioned_on=request.decommissioned_on
+    )
+    return response_mapper(model=RoomResponse, entity=room)
+
+
 @router.get('/rooms/{room_id}/rate')
 async def get_rate(*, connection: Connection, room_id: PathId, on_date: date) -> RateRequest:
     rate = await catalog.get_rate(connection=connection, room_id=room_id, on_date=on_date)
@@ -143,5 +154,7 @@ async def add_rate(*, connection: Connection, room_id: PathId, request: RateRequ
 
 @router.post('/guests', status_code=status.HTTP_201_CREATED, tags=['guests'])
 async def create_guest(*, connection: Connection, request: GuestRequest) -> GuestResponse:
-    guest = await catalog.create_guest(connection=connection, full_name=request.full_name, email=request.email)
+    guest = await catalog.create_guest(
+        connection=connection, full_name=request.full_name, email=request.email, phone=request.phone
+    )
     return response_mapper(model=GuestResponse, entity=guest)

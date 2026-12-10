@@ -2,7 +2,9 @@ import asyncio
 import json
 import subprocess
 from contextlib import AbstractContextManager
+from uuid import uuid4
 
+import asyncpg
 import httpx
 import pytest
 
@@ -20,7 +22,7 @@ BOOKING_REQUEST: dict[str, object] = {
 QUEUED_JOBS_SQL: str = 'SELECT id FROM pgqueuer'
 RETRIES_SQL: str = """
     SELECT job_id FROM pgqueuer_log
-    WHERE entrypoint = 'create_booking' AND status = 'queued' AND traceback IS NOT NULL
+    WHERE entrypoint = 'notify_booking_reserved' AND status = 'queued' AND traceback IS NOT NULL
     ORDER BY id
 """
 
@@ -32,6 +34,7 @@ Worker = AbstractContextManager[subprocess.Popen[bytes]]
     [
         pytest.param([2, 2], 422, 'invalid_room_ids', id='duplicate-room-ids'),
         pytest.param([3], 409, 'rooms_unavailable', id='already-booked-room'),
+        pytest.param([999], 422, 'invalid_rooms', id='unknown-room'),
     ],
 )
 def test_invalid_booking_request_is_never_enqueued(
@@ -47,9 +50,10 @@ def test_invalid_booking_request_is_never_enqueued(
     assert response.status_code == status
     assert response.json()['code'] == code
     assert database.fetch(query=QUEUED_JOBS_SQL) == []
+    assert api.get('/api/v1/guests/1/bookings').json() == []
 
 
-def test_enqueue_failure_rolls_back_the_job(*, api: httpx.Client, database: TestDatabase) -> None:
+def test_enqueue_failure_rolls_back_the_reservation(*, api: httpx.Client, database: TestDatabase) -> None:
     database.execute("""
         CREATE FUNCTION reject_test_enqueue() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
@@ -65,23 +69,48 @@ def test_enqueue_failure_rolls_back_the_job(*, api: httpx.Client, database: Test
     assert response.status_code == 500
     assert database.fetch(query=QUEUED_JOBS_SQL) == []
     assert database.fetch(query='SELECT job_id FROM pgqueuer_log') == []
+    assert api.get('/api/v1/guests/1/bookings').json() == []
+    assert database.fetch(query='SELECT booking_id FROM booking_rooms WHERE booking_id > 4') == []
+    assert database.fetch(query='SELECT booking_id FROM booking_status_history WHERE booking_id > 4') == []
 
 
 def test_competing_requests_create_one_booking(
     *,
     api: httpx.Client,
     database: TestDatabase,
-    worker: Worker,
 ) -> None:
-    _submit_booking(api)
-    _submit_booking(api)
-    assert api.get('/api/v1/guests/1/bookings').json() == []
+    responses = asyncio.run(_submit_competing_requests(api=api, database=database))
+    accepted, rejected = sorted(responses, key=lambda response: response.status_code)
 
-    with worker:
-        _wait_for_empty_queue(database)
+    assert accepted.status_code == 200
+    assert accepted.json() == {'status': 'ok'}
+    assert rejected.status_code == 409
+    assert rejected.json()['code'] == 'rooms_unavailable'
+    (booking,) = api.get('/api/v1/guests/1/bookings').json()
+    assert (booking['id'], booking['status']) == (5, 'pending')
+    assert database.fetch(query="SELECT entrypoint, convert_from(payload, 'UTF8') AS payload FROM pgqueuer") == [
+        {'entrypoint': 'notify_booking_reserved', 'payload': '{"booking_id":5}'},
+    ]
+    assert database.fetch(query='SELECT room_id FROM booking_rooms WHERE booking_id = 5') == [{'room_id': 2}]
 
-    assert database.fetch(query=RETRIES_SQL) == []
-    assert [booking['id'] for booking in api.get('/api/v1/guests/1/bookings').json()] == [5]
+
+async def _submit_competing_requests(*, api: httpx.Client, database: TestDatabase) -> list[httpx.Response]:
+    connection = await asyncpg.connect(database.dsn)
+    try:
+        async with httpx.AsyncClient(base_url=api.base_url, timeout=10, trust_env=False) as client, asyncio.TaskGroup() as group:
+            async with connection.transaction():
+                await connection.execute('SELECT id FROM rooms WHERE id = 2 FOR UPDATE')
+                first = group.create_task(client.post(BOOKINGS_URL, json=BOOKING_REQUEST))
+                second = group.create_task(client.post(BOOKINGS_URL, json=BOOKING_REQUEST))
+                async with asyncio.timeout(5):
+                    while await connection.fetchval("""
+                        SELECT count(*) FROM pg_stat_activity
+                        WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%FOR UPDATE%'
+                    """) < 2:
+                        await asyncio.sleep(0.025)
+        return [first.result(), second.result()]
+    finally:
+        await connection.close()
 
 
 def test_redelivery_uses_the_committed_result(*, api: httpx.Client, database: TestDatabase, worker: Worker) -> None:
@@ -98,55 +127,33 @@ def test_redelivery_uses_the_committed_result(*, api: httpx.Client, database: Te
         asyncio.run(publish_job(database=database, entrypoint=entrypoint, payload=payload))
         _wait_for_empty_queue(database)
 
-    assert database.fetch(query='SELECT id, request_id::text FROM bookings WHERE guest_id = 1') == [
-        {'id': 5, 'request_id': json.loads(payload)['request_id']},
+    assert json.loads(payload) == {'booking_id': 5}
+    assert database.fetch(query='SELECT id, status FROM bookings WHERE guest_id = 1') == [
+        {'id': 5, 'status': 'cancelled'},
     ]
-    assert [booking['id'] for booking in api.get('/api/v1/guests/1/bookings').json()] == [5]
+    assert [entry['new_status'] for entry in api.get(f'{BOOKINGS_URL}/5/history').json()] == ['pending', 'cancelled']
 
 
-def test_worker_rolls_back_a_partial_booking_before_retry(
+def test_worker_retries_notification_for_an_existing_reservation(
     *,
     api: httpx.Client,
     database: TestDatabase,
     worker: Worker,
 ) -> None:
-    database.execute("""
-        CREATE SEQUENCE reservation_attempt;
-        CREATE FUNCTION fail_first_reservation() RETURNS trigger LANGUAGE plpgsql AS $$
-        BEGIN
-            IF nextval('reservation_attempt') = 1 THEN
-                RAISE EXCEPTION 'intentional reservation failure';
-            END IF;
-            RETURN NEW;
-        END;
-        $$;
-        CREATE TRIGGER fail_first_reservation BEFORE INSERT ON booking_rooms
-        FOR EACH ROW EXECUTE FUNCTION fail_first_reservation();
-    """)
+    _fail_notifications(database=database, attempts=1)
     _submit_booking(api)
     (job,) = database.fetch(query=QUEUED_JOBS_SQL)
+    assert api.get(f'{BOOKINGS_URL}/5').json()['rooms'][0]['room_id'] == 2
 
-    with worker:
-        _wait_for_empty_queue(database)
+    assert asyncio.run(_receive_notification(database=database, worker=worker)) == '5'
 
     assert database.fetch(query=RETRIES_SQL) == [{'job_id': job['id']}]
-    assert database.fetch(query='SELECT last_value FROM reservation_attempt') == [{'last_value': 2}]
-    (booking,) = api.get('/api/v1/guests/1/bookings').json()
-    details = api.get(f'{BOOKINGS_URL}/{booking["id"]}')
-    assert details.status_code == 200
-    assert [room['room_id'] for room in details.json()['rooms']] == [2]
+    assert database.fetch(query='SELECT last_value FROM notification_attempt') == [{'last_value': 2}]
+    assert [entry['new_status'] for entry in api.get(f'{BOOKINGS_URL}/5/history').json()] == ['pending']
 
 
 def test_pgqueuer_holds_a_job_after_two_retries(*, api: httpx.Client, database: TestDatabase, worker: Worker) -> None:
-    database.execute("""
-        CREATE FUNCTION fail_every_reservation() RETURNS trigger LANGUAGE plpgsql AS $$
-        BEGIN
-            RAISE EXCEPTION 'intentional persistent reservation failure';
-        END;
-        $$;
-        CREATE TRIGGER fail_every_reservation BEFORE INSERT ON bookings
-        FOR EACH ROW EXECUTE FUNCTION fail_every_reservation();
-    """)
+    _fail_notifications(database=database, attempts=3)
     _submit_booking(api)
 
     failed_jobs_sql = "SELECT status, attempts FROM pgqueuer WHERE status = 'failed'"
@@ -158,35 +165,84 @@ def test_pgqueuer_holds_a_job_after_two_retries(*, api: httpx.Client, database: 
         )
 
     assert database.fetch(query=failed_jobs_sql) == [{'status': 'failed', 'attempts': 2}]
-    assert api.get('/api/v1/guests/1/bookings').json() == []
+    assert api.get(f'{BOOKINGS_URL}/5').json()['status'] == 'pending'
+    assert api.post(BOOKINGS_URL, json=BOOKING_REQUEST).json()['code'] == 'rooms_unavailable'
+
+
+def test_worker_finishes_booking_jobs_queued_by_the_previous_api(*, database: TestDatabase, worker: Worker) -> None:
+    request_id = str(uuid4())
+    payload = json.dumps({'request_id': request_id, 'request': BOOKING_REQUEST}).encode()
+    asyncio.run(publish_job(database=database, entrypoint='create_booking', payload=payload))
+
+    with worker:
+        _wait_for_empty_queue(database)
+        asyncio.run(publish_job(database=database, entrypoint='create_booking', payload=payload))
+        _wait_for_empty_queue(database)
+
+    assert database.fetch(query='SELECT id, request_id::text FROM bookings WHERE guest_id = 1') == [
+        {'id': 5, 'request_id': request_id},
+    ]
 
 
 def test_booking_checkout_starts_housekeeping_workflow(
     *,
     api: httpx.Client,
-    database: TestDatabase,
-    worker: Worker,
 ) -> None:
     _submit_booking(api)
-    with worker:
-        _wait_for_empty_queue(database)
 
-    decision = api.patch(f'{BOOKINGS_URL}/5/decision', json={'decision': 'confirmed'})
-    arrival = api.post(f'{BOOKINGS_URL}/5/rooms/2/check-in')
-    departure = api.post(f'{BOOKINGS_URL}/5/rooms/2/check-out')
+    decision = api.patch(f'{BOOKINGS_URL}/5/decision', json={'decision': 'confirmed', 'staff_id': 1})
+    arrival = api.post(f'{BOOKINGS_URL}/5/rooms/2/check-in', json={'staff_id': 1})
+    departure = api.post(f'{BOOKINGS_URL}/5/rooms/2/check-out', json={'staff_id': 1})
 
     assert decision.status_code == arrival.status_code == departure.status_code == 200
     assert decision.json()['total_amount'] == '8400.00'
+    assert decision.json()['guest_count'] == 2
     assert departure.json()['checked_out_at'] is not None
     history = api.get(f'{BOOKINGS_URL}/5/history').json()
     assert [entry['new_status'] for entry in history] == ['pending', 'confirmed', 'checked_in', 'checked_out']
     tasks = api.get('/api/v1/hotels/1/housekeeping-tasks', params={'status': 'pending'}).json()
     assert [(task['booking_id'], task['room_id']) for task in tasks] == [(5, 2)]
     task_url = f'/api/v1/housekeeping-tasks/{tasks[0]["id"]}'
-    started = api.patch(task_url, json={'status': 'in_progress'})
-    finished = api.patch(task_url, json={'status': 'done'})
+    started = api.patch(task_url, json={'status': 'in_progress', 'staff_id': 2})
+    finished = api.patch(task_url, json={'status': 'done', 'staff_id': 2})
     assert started.status_code == finished.status_code == 200
     assert finished.json()['status'] == 'done'
+
+
+def _fail_notifications(*, database: TestDatabase, attempts: int) -> None:
+    database.execute(f"""
+        CREATE SEQUENCE notification_attempt;
+        CREATE FUNCTION public.pg_notify(target text, message text) RETURNS void LANGUAGE plpgsql AS $$
+        BEGIN
+            IF target = 'booking_reserved' THEN
+                IF nextval('notification_attempt') <= {attempts} THEN
+                    RAISE EXCEPTION 'intentional notification failure';
+                END IF;
+            END IF;
+            PERFORM pg_catalog.pg_notify(target, message);
+        END;
+        $$;
+        DO $$ BEGIN
+            EXECUTE format('ALTER DATABASE %I SET search_path = public, pg_catalog', current_database());
+        END $$;
+    """)
+
+
+async def _receive_notification(*, database: TestDatabase, worker: Worker) -> str:
+    connection = await asyncpg.connect(database.dsn)
+    received: asyncio.Queue[str] = asyncio.Queue()
+
+    def on_notification(connection: asyncpg.Connection, pid: int, channel: str, payload: str) -> None:
+        received.put_nowait(payload)
+
+    try:
+        await connection.add_listener('booking_reserved', on_notification)
+        with worker:
+            payload = await asyncio.wait_for(received.get(), timeout=20)
+            await asyncio.to_thread(_wait_for_empty_queue, database)
+        return payload
+    finally:
+        await connection.close()
 
 
 def _submit_booking(api: httpx.Client) -> None:

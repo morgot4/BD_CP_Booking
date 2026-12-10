@@ -1,14 +1,14 @@
 import asyncpg
 
-from hotel_booking.domain import HousekeepingStatus, HousekeepingTask, RoomStay
+from hotel_booking.domain import HousekeepingStatus, HousekeepingTask, RoomReadiness, RoomStay
 from hotel_booking.repositories.mappers import housekeeping_task_mapper, room_stay_mapper
 
-HOUSEKEEPING_SQL: str = """
-    SELECT task.*, stay.booking_id, stay.room_id, room.hotel_id
-    FROM housekeeping_tasks AS task
+HOUSEKEEPING_FIELDS: str = 'task.*, stay.booking_id, stay.room_id, room.hotel_id'
+HOUSEKEEPING_JOINS: str = """
     JOIN room_stays AS stay ON stay.id = task.room_stay_id
     JOIN rooms AS room ON room.id = stay.room_id
 """
+HOUSEKEEPING_SQL: str = f'SELECT {HOUSEKEEPING_FIELDS} FROM housekeeping_tasks AS task {HOUSEKEEPING_JOINS}'
 
 
 async def get_stay(*, connection: asyncpg.Connection, booking_id: int, room_id: int) -> RoomStay | None:
@@ -20,39 +20,39 @@ async def get_stay(*, connection: asyncpg.Connection, booking_id: int, room_id: 
     return room_stay_mapper(row) if row is not None else None
 
 
-async def has_active_stay(*, connection: asyncpg.Connection, room_id: int) -> bool:
-    return await connection.fetchval(
-        'SELECT EXISTS (SELECT 1 FROM room_stays WHERE room_id = $1 AND checked_out_at IS NULL)',
-        room_id,
-    )
-
-
-async def has_pending_cleaning(*, connection: asyncpg.Connection, room_id: int) -> bool:
-    return await connection.fetchval(
+async def get_room_readiness(*, connection: asyncpg.Connection, room_id: int) -> RoomReadiness:
+    value = await connection.fetchval(
         """
-        SELECT EXISTS (
-            SELECT 1 FROM housekeeping_tasks AS task
-            JOIN room_stays AS stay ON stay.id = task.room_stay_id
-            WHERE stay.room_id = $1 AND task.status <> 'done'
-        )
+        SELECT CASE
+            WHEN EXISTS (SELECT 1 FROM room_stays WHERE room_id = $1 AND checked_out_at IS NULL) THEN 'occupied'
+            WHEN EXISTS (
+                SELECT 1 FROM housekeeping_tasks AS task
+                JOIN room_stays AS stay ON stay.id = task.room_stay_id
+                WHERE stay.room_id = $1 AND task.status <> 'done'
+            ) THEN 'cleaning_required'
+            ELSE 'ready'
+        END
         """,
         room_id,
     )
+    return RoomReadiness(value)
 
 
-async def create_stay(*, connection: asyncpg.Connection, booking_id: int, room_id: int) -> RoomStay:
+async def create_stay(*, connection: asyncpg.Connection, booking_id: int, room_id: int, staff_id: int) -> RoomStay:
     row = await connection.fetchrow(
-        'INSERT INTO room_stays (booking_id, room_id) VALUES ($1, $2) RETURNING *',
+        'INSERT INTO room_stays (booking_id, room_id, checked_in_by) VALUES ($1, $2, $3) RETURNING *',
         booking_id,
         room_id,
+        staff_id,
     )
     return room_stay_mapper(row)
 
 
-async def close_stay(*, connection: asyncpg.Connection, stay_id: int) -> RoomStay:
+async def close_stay(*, connection: asyncpg.Connection, stay_id: int, staff_id: int) -> RoomStay:
     row = await connection.fetchrow(
-        'UPDATE room_stays SET checked_out_at = statement_timestamp() WHERE id = $1 RETURNING *',
+        'UPDATE room_stays SET checked_out_at = statement_timestamp(), checked_out_by = $2 WHERE id = $1 RETURNING *',
         stay_id,
+        staff_id,
     )
     return room_stay_mapper(row)
 
@@ -89,15 +89,24 @@ async def update_cleaning_status(
     connection: asyncpg.Connection,
     task_id: int,
     status: HousekeepingStatus,
-) -> None:
-    await connection.execute(
-        """
-        UPDATE housekeeping_tasks SET status = $2::housekeeping_status,
-            started_at = CASE WHEN $2::housekeeping_status = 'in_progress'
-                              THEN statement_timestamp() ELSE started_at END,
-            completed_at = CASE WHEN $2::housekeeping_status = 'done' THEN statement_timestamp() ELSE completed_at END
-        WHERE id = $1
+    staff_id: int,
+) -> HousekeepingTask:
+    row = await connection.fetchrow(
+        f"""
+        WITH updated AS (
+            UPDATE housekeeping_tasks SET status = $2::housekeeping_status,
+                started_at = CASE WHEN $2 = 'in_progress' THEN statement_timestamp() ELSE started_at END,
+                assigned_to = CASE WHEN $2 = 'in_progress' THEN $3 ELSE assigned_to END,
+                completed_at = CASE WHEN $2 = 'done' THEN statement_timestamp() ELSE completed_at END
+            WHERE id = $1
+            RETURNING *
+        )
+        SELECT {HOUSEKEEPING_FIELDS}
+        FROM updated AS task
+        {HOUSEKEEPING_JOINS}
         """,
         task_id,
         status,
+        staff_id,
     )
+    return housekeeping_task_mapper(row)

@@ -17,6 +17,7 @@ from hotel_booking.domain import (
     Room,
     RoomType,
 )
+from hotel_booking.repositories import bookings as booking_repo
 from hotel_booking.repositories import catalog as catalog_repo
 from hotel_booking.services.validation import require_found, validate_dates
 
@@ -107,6 +108,21 @@ async def update_room(
     return require_found(result=room, message='Номер гостиницы не найден')
 
 
+async def decommission_room(
+    *, connection: asyncpg.Connection, hotel_id: int, room_id: int, decommissioned_on: date | None
+) -> Room:
+    async with connection.transaction():
+        room = await catalog_repo.lock_hotel_room(connection=connection, hotel_id=hotel_id, room_id=room_id)
+        require_found(result=room, message='Номер гостиницы не найден')
+        if decommissioned_on is not None and await booking_repo.has_bookings_from(
+            connection=connection, room_id=room_id, from_date=decommissioned_on
+        ):
+            raise Conflict(code='room_has_bookings', message='На этот период у номера есть действующие брони')
+        return await catalog_repo.set_decommissioned_on(
+            connection=connection, room_id=room_id, decommissioned_on=decommissioned_on
+        )
+
+
 async def list_rates(*, connection: asyncpg.Connection, room_id: int) -> list[RateHistoryEntry]:
     room = await catalog_repo.get_room(connection=connection, room_id=room_id)
     require_found(result=room, message='Номер не найден')
@@ -159,8 +175,10 @@ async def list_available_rooms(
     )
 
 
-async def create_guest(*, connection: asyncpg.Connection, full_name: str, email: str) -> Guest:
-    guest = await catalog_repo.create_guest(connection=connection, full_name=full_name, email=email.lower())
+async def create_guest(*, connection: asyncpg.Connection, full_name: str, email: str, phone: str | None) -> Guest:
+    guest = await catalog_repo.create_guest(
+        connection=connection, full_name=full_name, email=email.lower(), phone=phone
+    )
     if guest is None:
         raise Conflict(code='duplicate_guest', message='Гость с такой электронной почтой уже зарегистрирован')
     return guest

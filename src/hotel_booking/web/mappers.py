@@ -4,7 +4,14 @@ from dataclasses import asdict
 from pydantic import BaseModel
 
 from hotel_booking.domain import BookingDetails, BookingRequest
-from hotel_booking.web.schemas import BookingCreateRequest, BookingDetailsResponse, BookingRoomResponse
+from hotel_booking.finance import PaymentDetails
+from hotel_booking.web.schemas import (
+    BookingCreateRequest,
+    BookingDetailsResponse,
+    BookingRoomResponse,
+    PaymentDetailsResponse,
+    RefundResponse,
+)
 
 
 def response_mapper[ResponseModel: BaseModel](*, model: type[ResponseModel], entity: object) -> ResponseModel:
@@ -35,3 +42,8 @@ def booking_details_mapper(details: BookingDetails) -> BookingDetailsResponse:
     """Combine the booking summary and booked rooms into one response."""
     rooms = response_list_mapper(model=BookingRoomResponse, entities=details.rooms)
     return BookingDetailsResponse(**asdict(details.booking), rooms=rooms)
+
+
+def payment_details_mapper(details: PaymentDetails) -> PaymentDetailsResponse:
+    refunds = response_list_mapper(model=RefundResponse, entities=details.refunds)
+    return PaymentDetailsResponse(**asdict(details.payment), refunds=refunds)

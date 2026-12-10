@@ -37,7 +37,10 @@
       "QjVZYNvH7bZ6OPaBBT8s",
       "RA3LQrrSfW7hdyDU0W2L",
       "9Xy8O4MWsd1R36827gtt",
-      "XcyEPklsGxrbMSPz-RmD"
+      "XcyEPklsGxrbMSPz-RmD",
+      "AbW9wCOy4XM97CWYlrzJ",
+      "e8UNU8MPyiNoEdrijaVz",
+      "C_uK4FuG4pA7Ij7DnOZX"
     ],
     "relationshipIds": [
       "LGKQuUXCQbRhb18yv778",
@@ -49,7 +52,17 @@
       "ktvjbsohh8Z3aP7XMNUJ",
       "rmQbUFjPtc4oJRJu7b37",
       "5Crm1_HV-KrF4aTOcw0F",
-      "t6XunJuaGnNrZhfM1IWN"
+      "t6XunJuaGnNrZhfM1IWN",
+      "OsRKk_iFN9MKhc5n_fNB",
+      "bmpMWPU3p2TouM19n-38",
+      "3Ma7m5SIi-EGDk4UYODG",
+      "Y3GKgr0Vms5A7sh3EibW",
+      "O9TI9zuAuLtGJb0BSrOB",
+      "Xk1tDoKcIjZF8gx3A7Bg",
+      "gQVJun6aMB-2bHZG7PEM",
+      "Q6IvA4Yz42DzCaflon8U",
+      "BRwgY1wAa0Jp03ojmbFT",
+      "XrHnNmOYcfbpYiUZqNsL"
     ],
     "indexIds": [
       "6SKGJMEQCF8xyBcSzfjb",
@@ -62,7 +75,14 @@
       "iMHtF3CLbQgphLB9VzeE",
       "1GVLwtDiE7wOf6NJBEj2",
       "JZayL_sj7vrs0ulNRFH4",
-      "L8o26NAtDT2PuOR3BWgT"
+      "L8o26NAtDT2PuOR3BWgT",
+      "YNzTcJm6HnP7yeIIbQgw",
+      "8ibdDd9WYJ1_izXek8rt",
+      "ffIL-m6dKvUM7StBYcoN",
+      "36mtDFw2ZXgQxwyB5uDq",
+      "LozjA8Umat_QtbpvU1vH",
+      "YQmikqSjN9-OPy0Cd-jq",
+      "aA9XsoVClSTNK6B7Bn1x"
     ]
   },
   "collections": {
@@ -76,7 +96,9 @@
           "eC2eeJFdI5hr1UBxnA73",
           "A1xSAMMfpX93pKam97xH",
           "YI7glliSGW_fAGwp2Bi7",
-          "fXs5wDNR77Kf_ihVuoU8"
+          "fXs5wDNR77Kf_ihVuoU8",
+          "0xjsuoPK1sKfOu2nUY1T",
+          "hkZG9te9-MKSxmlwG_s2"
         ],
         "ui": {
           "x": -118.3678,
@@ -115,7 +137,7 @@
       "QjVZYNvH7bZ6OPaBBT8s": {
         "id": "QjVZYNvH7bZ6OPaBBT8s",
         "name": "booking_rooms",
-        "comment": "Позиции брони и даты",
+        "comment": "Позиции брони. EXCLUDE GiST: даты неотменённых позиций одного номера не пересекаются.",
         "columnIds": [
           "j7rThReC6bB0KBRV4JeQ",
           "Wigh5BUrOZObTEFnwAzW",
@@ -139,7 +161,8 @@
           "TTRRaQRZfyBHyLuHGEq0",
           "3VvGlO7_lyoWFj4-r4VV",
           "UCprEvtlbKcGgmzkcMwm",
-          "RR189unT3fQUqhjhQ-_w"
+          "RR189unT3fQUqhjhQ-_w",
+          "pZW1Ugh352yLih8BJSN2"
         ],
         "ui": {
           "x": 960,
@@ -154,7 +177,8 @@
           "HN8J-hv62wUV3hqsOmKE",
           "KVA4s02xA_XkHH_MHD9x",
           "2CEQqBiYnszc0v_vUQxm",
-          "JOxwFdny_qNm9M0w1uEw"
+          "JOxwFdny_qNm9M0w1uEw",
+          "9dqgew10HXh34xsVLoUm"
         ],
         "ui": {
           "x": 494.8271,
@@ -171,7 +195,8 @@
           "JjpEdo-CEh-BJdiPDa_d",
           "ZmAOi4Hr-eQDYKgvyeBC",
           "GydXZw6mLQvuT8X4hBQK",
-          "IP9OwuH8OQ4lYwiguNfT"
+          "IP9OwuH8OQ4lYwiguNfT",
+          "zaY8ddobTXMVC-uiT37A"
         ],
         "ui": {
           "x": 935,
@@ -188,7 +213,8 @@
           "KgWMzn1_sF7INvxEEOjz",
           "fTfQtXFytgpNmGue4Q4p",
           "XMw2rlChDvddHuNNUbry",
-          "AkFjelcChuFoSoyFzJth"
+          "AkFjelcChuFoSoyFzJth",
+          "nnhnsah7gog3irhlWldQ"
         ],
         "ui": {
           "x": -132.1609,
@@ -202,7 +228,8 @@
         "columnIds": [
           "AUbLyVlcGk4kYeiLYu61",
           "NKF7Sv99EdnFth7MvoOl",
-          "0mf9R5dD4pZBMjdWM63-"
+          "0mf9R5dD4pZBMjdWM63-",
+          "hNm9sN9gdxjVZL_LxcIv"
         ],
         "ui": {
           "x": 988.4482,
@@ -221,6 +248,65 @@
         "ui": {
           "x": 50.506,
           "y": -112.5301
+        }
+      },
+      "AbW9wCOy4XM97CWYlrzJ": {
+        "id": "AbW9wCOy4XM97CWYlrzJ",
+        "name": "staff_members",
+        "comment": "Сотрудники и роли гостиницы",
+        "columnIds": [
+          "MZr3NwpdkUwmvo9tok2i",
+          "IESKQNDpKPx6pKLfzXqI",
+          "zG31dCt1L6-hHKIKA60h",
+          "0gkF1YFm_-ovF2hG18Mf",
+          "7usTOCEakoPvj-O6ZS9_",
+          "ldjpqTLEvwtkgifv4bKu"
+        ],
+        "ui": {
+          "x": 1370,
+          "y": -70
+        }
+      },
+      "e8UNU8MPyiNoEdrijaVz": {
+        "id": "e8UNU8MPyiNoEdrijaVz",
+        "name": "payments",
+        "comment": "Оплата по брони",
+        "columnIds": [
+          "iNtEzI3a-SYk7-wiHqxF",
+          "BES-DMnyahT3U-aq1Cvb",
+          "5aFMmudtoe6rPZFTuYZO",
+          "KgrOvn8wcL3BypA0o__E",
+          "uRubybODjrI-TNLGTCJ9",
+          "86LVQ9ZAGwk9kEij7SQn",
+          "nMJilo6dr9YuJ3nvkmws",
+          "aPffkJxoEitlLg9MFwve",
+          "b_LP7XjplRjDjRsyYuXh"
+        ],
+        "ui": {
+          "x": 1370,
+          "y": 250
+        }
+      },
+      "C_uK4FuG4pA7Ij7DnOZX": {
+        "id": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "refunds",
+        "comment": "Возвраты из платежей",
+        "columnIds": [
+          "uYgq1Duy5ygfB74wcd8Z",
+          "qjgXgE4QsWGIQCDvCoxt",
+          "YGKYxfq1RR5h0awYhaDo",
+          "cZYElGARJzlzrUobOF-F",
+          "e6GWf1ncov6jqwHVgEe4",
+          "6sjb12UNnFUIEoe-LtUd",
+          "SXQYHKoKbH_XEz_lmct0",
+          "bziKKqvy5JnMS5vHa5gT",
+          "W-xZc2bZbQNZMueCeeci",
+          "nbfEQPMUZUNdcoc8Spi0",
+          "fH8JPjrqluL0fxmzDBa7"
+        ],
+        "ui": {
+          "x": 1830,
+          "y": 340
         }
       }
     },
@@ -561,6 +647,250 @@
         "dataType": "UUID",
         "options": 0,
         "comment": "ID заявки для защиты от повторного создания брони"
+      },
+      "MZr3NwpdkUwmvo9tok2i": {
+        "id": "MZr3NwpdkUwmvo9tok2i",
+        "tableId": "AbW9wCOy4XM97CWYlrzJ",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "IESKQNDpKPx6pKLfzXqI": {
+        "id": "IESKQNDpKPx6pKLfzXqI",
+        "tableId": "AbW9wCOy4XM97CWYlrzJ",
+        "name": "hotel_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "zG31dCt1L6-hHKIKA60h": {
+        "id": "zG31dCt1L6-hHKIKA60h",
+        "tableId": "AbW9wCOy4XM97CWYlrzJ",
+        "name": "full_name",
+        "dataType": "TEXT",
+        "options": 8
+      },
+      "0gkF1YFm_-ovF2hG18Mf": {
+        "id": "0gkF1YFm_-ovF2hG18Mf",
+        "tableId": "AbW9wCOy4XM97CWYlrzJ",
+        "name": "role",
+        "dataType": "staff_role",
+        "options": 8
+      },
+      "7usTOCEakoPvj-O6ZS9_": {
+        "id": "7usTOCEakoPvj-O6ZS9_",
+        "tableId": "AbW9wCOy4XM97CWYlrzJ",
+        "name": "hired_at",
+        "dataType": "TIMESTAMPTZ",
+        "options": 8,
+        "default": "statement_timestamp()"
+      },
+      "ldjpqTLEvwtkgifv4bKu": {
+        "id": "ldjpqTLEvwtkgifv4bKu",
+        "tableId": "AbW9wCOy4XM97CWYlrzJ",
+        "name": "dismissed_at",
+        "dataType": "TIMESTAMPTZ",
+        "options": 0
+      },
+      "9dqgew10HXh34xsVLoUm": {
+        "id": "9dqgew10HXh34xsVLoUm",
+        "tableId": "RJlZOPy9L84D8nEVAOs8",
+        "name": "decommissioned_on",
+        "dataType": "DATE",
+        "options": 0,
+        "comment": "Первый день, когда номер недоступен для продажи."
+      },
+      "hNm9sN9gdxjVZL_LxcIv": {
+        "id": "hNm9sN9gdxjVZL_LxcIv",
+        "tableId": "noMLb3gzhaXedGXi7K_A",
+        "name": "phone",
+        "dataType": "TEXT",
+        "options": 0,
+        "comment": "Телефон в международном формате."
+      },
+      "zaY8ddobTXMVC-uiT37A": {
+        "id": "zaY8ddobTXMVC-uiT37A",
+        "tableId": "WBegBqGIzH7k6SGwPofD",
+        "name": "guest_count",
+        "dataType": "INTEGER",
+        "options": 8,
+        "comment": "Число гостей по брони."
+      },
+      "iNtEzI3a-SYk7-wiHqxF": {
+        "id": "iNtEzI3a-SYk7-wiHqxF",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "BES-DMnyahT3U-aq1Cvb": {
+        "id": "BES-DMnyahT3U-aq1Cvb",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "name": "booking_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "5aFMmudtoe6rPZFTuYZO": {
+        "id": "5aFMmudtoe6rPZFTuYZO",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "name": "amount",
+        "dataType": "NUMERIC(10, 2)",
+        "options": 8
+      },
+      "KgrOvn8wcL3BypA0o__E": {
+        "id": "KgrOvn8wcL3BypA0o__E",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "name": "method",
+        "dataType": "payment_method",
+        "options": 8
+      },
+      "uRubybODjrI-TNLGTCJ9": {
+        "id": "uRubybODjrI-TNLGTCJ9",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "name": "status",
+        "dataType": "payment_status",
+        "options": 8,
+        "default": "'pending'"
+      },
+      "86LVQ9ZAGwk9kEij7SQn": {
+        "id": "86LVQ9ZAGwk9kEij7SQn",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "name": "provider_ref",
+        "dataType": "TEXT",
+        "options": 4,
+        "comment": "Уникальный идентификатор карточного платежа."
+      },
+      "nMJilo6dr9YuJ3nvkmws": {
+        "id": "nMJilo6dr9YuJ3nvkmws",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "name": "accepted_by",
+        "dataType": "BIGINT",
+        "options": 0
+      },
+      "aPffkJxoEitlLg9MFwve": {
+        "id": "aPffkJxoEitlLg9MFwve",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "name": "created_at",
+        "dataType": "TIMESTAMPTZ",
+        "options": 8,
+        "default": "statement_timestamp()"
+      },
+      "b_LP7XjplRjDjRsyYuXh": {
+        "id": "b_LP7XjplRjDjRsyYuXh",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "name": "completed_at",
+        "dataType": "TIMESTAMPTZ",
+        "options": 0,
+        "comment": "Индекс payments_succeeded_idx включает успешные платежи."
+      },
+      "uYgq1Duy5ygfB74wcd8Z": {
+        "id": "uYgq1Duy5ygfB74wcd8Z",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "qjgXgE4QsWGIQCDvCoxt": {
+        "id": "qjgXgE4QsWGIQCDvCoxt",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "booking_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "YGKYxfq1RR5h0awYhaDo": {
+        "id": "YGKYxfq1RR5h0awYhaDo",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "payment_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "cZYElGARJzlzrUobOF-F": {
+        "id": "cZYElGARJzlzrUobOF-F",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "room_id",
+        "dataType": "BIGINT",
+        "options": 0,
+        "comment": "Заполняется при отмене позиции бронирования."
+      },
+      "e6GWf1ncov6jqwHVgEe4": {
+        "id": "e6GWf1ncov6jqwHVgEe4",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "amount",
+        "dataType": "NUMERIC(10, 2)",
+        "options": 8
+      },
+      "6sjb12UNnFUIEoe-LtUd": {
+        "id": "6sjb12UNnFUIEoe-LtUd",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "reason",
+        "dataType": "refund_reason",
+        "options": 8
+      },
+      "SXQYHKoKbH_XEz_lmct0": {
+        "id": "SXQYHKoKbH_XEz_lmct0",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "status",
+        "dataType": "refund_status",
+        "options": 8,
+        "default": "'pending'"
+      },
+      "bziKKqvy5JnMS5vHa5gT": {
+        "id": "bziKKqvy5JnMS5vHa5gT",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "provider_ref",
+        "dataType": "TEXT",
+        "options": 4
+      },
+      "W-xZc2bZbQNZMueCeeci": {
+        "id": "W-xZc2bZbQNZMueCeeci",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "processed_by",
+        "dataType": "BIGINT",
+        "options": 0
+      },
+      "nbfEQPMUZUNdcoc8Spi0": {
+        "id": "nbfEQPMUZUNdcoc8Spi0",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "created_at",
+        "dataType": "TIMESTAMPTZ",
+        "options": 8,
+        "default": "statement_timestamp()",
+        "comment": "Индекс refunds_pending_idx включает ожидающие возвраты."
+      },
+      "fH8JPjrqluL0fxmzDBa7": {
+        "id": "fH8JPjrqluL0fxmzDBa7",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "name": "completed_at",
+        "dataType": "TIMESTAMPTZ",
+        "options": 0
+      },
+      "pZW1Ugh352yLih8BJSN2": {
+        "id": "pZW1Ugh352yLih8BJSN2",
+        "tableId": "RA3LQrrSfW7hdyDU0W2L",
+        "name": "changed_by",
+        "dataType": "BIGINT",
+        "options": 0,
+        "comment": "Сотрудник, выполнивший переход."
+      },
+      "0xjsuoPK1sKfOu2nUY1T": {
+        "id": "0xjsuoPK1sKfOu2nUY1T",
+        "tableId": "9Xy8O4MWsd1R36827gtt",
+        "name": "checked_in_by",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "hkZG9te9-MKSxmlwG_s2": {
+        "id": "hkZG9te9-MKSxmlwG_s2",
+        "tableId": "9Xy8O4MWsd1R36827gtt",
+        "name": "checked_out_by",
+        "dataType": "BIGINT",
+        "options": 0
+      },
+      "nnhnsah7gog3irhlWldQ": {
+        "id": "nnhnsah7gog3irhlWldQ",
+        "tableId": "XcyEPklsGxrbMSPz-RmD",
+        "name": "assigned_to",
+        "dataType": "BIGINT",
+        "options": 0
       }
     },
     "relationshipEntities": {
@@ -749,6 +1079,190 @@
             "AlG-fRlqkBuN0b8Grunz"
           ]
         }
+      },
+      "OsRKk_iFN9MKhc5n_fNB": {
+        "id": "OsRKk_iFN9MKhc5n_fNB",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "LCL8hKUylhLDUDTfeK4M",
+          "columnIds": [
+            "CBhNQPlJZQzh2qcLRYRv"
+          ]
+        },
+        "end": {
+          "tableId": "AbW9wCOy4XM97CWYlrzJ",
+          "columnIds": [
+            "IESKQNDpKPx6pKLfzXqI"
+          ]
+        }
+      },
+      "bmpMWPU3p2TouM19n-38": {
+        "id": "bmpMWPU3p2TouM19n-38",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "WBegBqGIzH7k6SGwPofD",
+          "columnIds": [
+            "-9OUvNzAcwhbenR_rgfM"
+          ]
+        },
+        "end": {
+          "tableId": "e8UNU8MPyiNoEdrijaVz",
+          "columnIds": [
+            "BES-DMnyahT3U-aq1Cvb"
+          ]
+        }
+      },
+      "3Ma7m5SIi-EGDk4UYODG": {
+        "id": "3Ma7m5SIi-EGDk4UYODG",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "AbW9wCOy4XM97CWYlrzJ",
+          "columnIds": [
+            "MZr3NwpdkUwmvo9tok2i"
+          ]
+        },
+        "end": {
+          "tableId": "e8UNU8MPyiNoEdrijaVz",
+          "columnIds": [
+            "nMJilo6dr9YuJ3nvkmws"
+          ]
+        }
+      },
+      "Y3GKgr0Vms5A7sh3EibW": {
+        "id": "Y3GKgr0Vms5A7sh3EibW",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "e8UNU8MPyiNoEdrijaVz",
+          "columnIds": [
+            "BES-DMnyahT3U-aq1Cvb",
+            "iNtEzI3a-SYk7-wiHqxF"
+          ]
+        },
+        "end": {
+          "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+          "columnIds": [
+            "qjgXgE4QsWGIQCDvCoxt",
+            "YGKYxfq1RR5h0awYhaDo"
+          ]
+        }
+      },
+      "O9TI9zuAuLtGJb0BSrOB": {
+        "id": "O9TI9zuAuLtGJb0BSrOB",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+          "columnIds": [
+            "j7rThReC6bB0KBRV4JeQ",
+            "Wigh5BUrOZObTEFnwAzW"
+          ]
+        },
+        "end": {
+          "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+          "columnIds": [
+            "qjgXgE4QsWGIQCDvCoxt",
+            "cZYElGARJzlzrUobOF-F"
+          ]
+        }
+      },
+      "Xk1tDoKcIjZF8gx3A7Bg": {
+        "id": "Xk1tDoKcIjZF8gx3A7Bg",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "AbW9wCOy4XM97CWYlrzJ",
+          "columnIds": [
+            "MZr3NwpdkUwmvo9tok2i"
+          ]
+        },
+        "end": {
+          "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+          "columnIds": [
+            "W-xZc2bZbQNZMueCeeci"
+          ]
+        }
+      },
+      "gQVJun6aMB-2bHZG7PEM": {
+        "id": "gQVJun6aMB-2bHZG7PEM",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "AbW9wCOy4XM97CWYlrzJ",
+          "columnIds": [
+            "MZr3NwpdkUwmvo9tok2i"
+          ]
+        },
+        "end": {
+          "tableId": "RA3LQrrSfW7hdyDU0W2L",
+          "columnIds": [
+            "pZW1Ugh352yLih8BJSN2"
+          ]
+        }
+      },
+      "Q6IvA4Yz42DzCaflon8U": {
+        "id": "Q6IvA4Yz42DzCaflon8U",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "AbW9wCOy4XM97CWYlrzJ",
+          "columnIds": [
+            "MZr3NwpdkUwmvo9tok2i"
+          ]
+        },
+        "end": {
+          "tableId": "9Xy8O4MWsd1R36827gtt",
+          "columnIds": [
+            "0xjsuoPK1sKfOu2nUY1T"
+          ]
+        }
+      },
+      "BRwgY1wAa0Jp03ojmbFT": {
+        "id": "BRwgY1wAa0Jp03ojmbFT",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "AbW9wCOy4XM97CWYlrzJ",
+          "columnIds": [
+            "MZr3NwpdkUwmvo9tok2i"
+          ]
+        },
+        "end": {
+          "tableId": "9Xy8O4MWsd1R36827gtt",
+          "columnIds": [
+            "hkZG9te9-MKSxmlwG_s2"
+          ]
+        }
+      },
+      "XrHnNmOYcfbpYiUZqNsL": {
+        "id": "XrHnNmOYcfbpYiUZqNsL",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "AbW9wCOy4XM97CWYlrzJ",
+          "columnIds": [
+            "MZr3NwpdkUwmvo9tok2i"
+          ]
+        },
+        "end": {
+          "tableId": "XcyEPklsGxrbMSPz-RmD",
+          "columnIds": [
+            "nnhnsah7gog3irhlWldQ"
+          ]
+        }
       }
     },
     "indexEntities": {
@@ -861,6 +1375,75 @@
           "k1k9Q0p5YdNZ4JbhC-9f"
         ],
         "unique": true
+      },
+      "YNzTcJm6HnP7yeIIbQgw": {
+        "id": "YNzTcJm6HnP7yeIIbQgw",
+        "name": "staff_members_hotel_idx",
+        "tableId": "AbW9wCOy4XM97CWYlrzJ",
+        "indexColumnIds": [
+          "Qx3yqfvgpGH32c25BlLU",
+          "59CQeHT6TBXIiXNPUlWi",
+          "09jr3EVNHNloDEKVX2P2"
+        ],
+        "unique": false
+      },
+      "8ibdDd9WYJ1_izXek8rt": {
+        "id": "8ibdDd9WYJ1_izXek8rt",
+        "name": "payments_booking_idx",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "indexColumnIds": [
+          "s8oD_c_iBhyjJ8LjRLhz",
+          "8EyVDSZHwwczkFJrXRVx"
+        ],
+        "unique": false
+      },
+      "ffIL-m6dKvUM7StBYcoN": {
+        "id": "ffIL-m6dKvUM7StBYcoN",
+        "name": "payments_booking_id_id_key",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "indexColumnIds": [
+          "F7dpG5n6DPj_CdxNWskm",
+          "CGkAkKD3iqNXe7JY86n6"
+        ],
+        "unique": true
+      },
+      "36mtDFw2ZXgQxwyB5uDq": {
+        "id": "36mtDFw2ZXgQxwyB5uDq",
+        "name": "payments_succeeded_idx",
+        "tableId": "e8UNU8MPyiNoEdrijaVz",
+        "indexColumnIds": [
+          "c5aWifmhOgYjUTew9HyK"
+        ],
+        "unique": false
+      },
+      "LozjA8Umat_QtbpvU1vH": {
+        "id": "LozjA8Umat_QtbpvU1vH",
+        "name": "refunds_booking_idx",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "indexColumnIds": [
+          "lTkmnA2-ghbnnBj2pSet",
+          "BWlhQ_oE4D-k5KfAjdIW"
+        ],
+        "unique": false
+      },
+      "YQmikqSjN9-OPy0Cd-jq": {
+        "id": "YQmikqSjN9-OPy0Cd-jq",
+        "name": "refunds_payment_idx",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "indexColumnIds": [
+          "h8fc0wnlOjBM5kWsJEXs"
+        ],
+        "unique": false
+      },
+      "aA9XsoVClSTNK6B7Bn1x": {
+        "id": "aA9XsoVClSTNK6B7Bn1x",
+        "name": "refunds_pending_idx",
+        "tableId": "C_uK4FuG4pA7Ij7DnOZX",
+        "indexColumnIds": [
+          "2awSkdF1pSWVETGtt4C7",
+          "dXUBmhiIUr7XPMGIoSJV"
+        ],
+        "unique": false
       }
     },
     "indexColumnEntities": {
@@ -994,6 +1577,84 @@
         "id": "k1k9Q0p5YdNZ4JbhC-9f",
         "indexId": "L8o26NAtDT2PuOR3BWgT",
         "columnId": "IP9OwuH8OQ4lYwiguNfT",
+        "orderType": 1
+      },
+      "Qx3yqfvgpGH32c25BlLU": {
+        "id": "Qx3yqfvgpGH32c25BlLU",
+        "indexId": "YNzTcJm6HnP7yeIIbQgw",
+        "columnId": "IESKQNDpKPx6pKLfzXqI",
+        "orderType": 1
+      },
+      "59CQeHT6TBXIiXNPUlWi": {
+        "id": "59CQeHT6TBXIiXNPUlWi",
+        "indexId": "YNzTcJm6HnP7yeIIbQgw",
+        "columnId": "0gkF1YFm_-ovF2hG18Mf",
+        "orderType": 1
+      },
+      "09jr3EVNHNloDEKVX2P2": {
+        "id": "09jr3EVNHNloDEKVX2P2",
+        "indexId": "YNzTcJm6HnP7yeIIbQgw",
+        "columnId": "MZr3NwpdkUwmvo9tok2i",
+        "orderType": 1
+      },
+      "s8oD_c_iBhyjJ8LjRLhz": {
+        "id": "s8oD_c_iBhyjJ8LjRLhz",
+        "indexId": "8ibdDd9WYJ1_izXek8rt",
+        "columnId": "BES-DMnyahT3U-aq1Cvb",
+        "orderType": 1
+      },
+      "8EyVDSZHwwczkFJrXRVx": {
+        "id": "8EyVDSZHwwczkFJrXRVx",
+        "indexId": "8ibdDd9WYJ1_izXek8rt",
+        "columnId": "iNtEzI3a-SYk7-wiHqxF",
+        "orderType": 1
+      },
+      "F7dpG5n6DPj_CdxNWskm": {
+        "id": "F7dpG5n6DPj_CdxNWskm",
+        "indexId": "ffIL-m6dKvUM7StBYcoN",
+        "columnId": "BES-DMnyahT3U-aq1Cvb",
+        "orderType": 1
+      },
+      "CGkAkKD3iqNXe7JY86n6": {
+        "id": "CGkAkKD3iqNXe7JY86n6",
+        "indexId": "ffIL-m6dKvUM7StBYcoN",
+        "columnId": "iNtEzI3a-SYk7-wiHqxF",
+        "orderType": 1
+      },
+      "c5aWifmhOgYjUTew9HyK": {
+        "id": "c5aWifmhOgYjUTew9HyK",
+        "indexId": "36mtDFw2ZXgQxwyB5uDq",
+        "columnId": "b_LP7XjplRjDjRsyYuXh",
+        "orderType": 1
+      },
+      "lTkmnA2-ghbnnBj2pSet": {
+        "id": "lTkmnA2-ghbnnBj2pSet",
+        "indexId": "LozjA8Umat_QtbpvU1vH",
+        "columnId": "qjgXgE4QsWGIQCDvCoxt",
+        "orderType": 1
+      },
+      "BWlhQ_oE4D-k5KfAjdIW": {
+        "id": "BWlhQ_oE4D-k5KfAjdIW",
+        "indexId": "LozjA8Umat_QtbpvU1vH",
+        "columnId": "uYgq1Duy5ygfB74wcd8Z",
+        "orderType": 1
+      },
+      "h8fc0wnlOjBM5kWsJEXs": {
+        "id": "h8fc0wnlOjBM5kWsJEXs",
+        "indexId": "YQmikqSjN9-OPy0Cd-jq",
+        "columnId": "YGKYxfq1RR5h0awYhaDo",
+        "orderType": 1
+      },
+      "2awSkdF1pSWVETGtt4C7": {
+        "id": "2awSkdF1pSWVETGtt4C7",
+        "indexId": "aA9XsoVClSTNK6B7Bn1x",
+        "columnId": "nbfEQPMUZUNdcoc8Spi0",
+        "orderType": 1
+      },
+      "dXUBmhiIUr7XPMGIoSJV": {
+        "id": "dXUBmhiIUr7XPMGIoSJV",
+        "indexId": "aA9XsoVClSTNK6B7Bn1x",
+        "columnId": "uYgq1Duy5ygfB74wcd8Z",
         "orderType": 1
       }
     }
