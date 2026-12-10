@@ -1,0 +1,74 @@
+from fastapi import APIRouter
+
+from hotel_booking.domain import BookingStatus
+from hotel_booking.services import bookings, jobs
+from hotel_booking.web.dependencies import Connection, PathId
+from hotel_booking.web.mappers import booking_details_mapper, booking_request_mapper, response_list_mapper
+from hotel_booking.web.schemas import (
+    BookingAcceptedResponse,
+    BookingCreateRequest,
+    BookingDecisionRequest,
+    BookingDetailsResponse,
+    BookingHistoryResponse,
+    BookingSummaryResponse,
+)
+
+router: APIRouter = APIRouter(tags=['bookings'])
+
+
+@router.post('/bookings')
+async def submit_booking(*, connection: Connection, request: BookingCreateRequest) -> BookingAcceptedResponse:
+    await jobs.submit_booking(connection=connection, request=booking_request_mapper(request))
+    return BookingAcceptedResponse(status='ok')
+
+
+@router.get('/guests/{guest_id}/bookings')
+async def guest_bookings(*, connection: Connection, guest_id: PathId) -> list[BookingSummaryResponse]:
+    summaries = await bookings.guest_bookings(connection=connection, guest_id=guest_id)
+    return response_list_mapper(model=BookingSummaryResponse, entities=summaries)
+
+
+@router.get('/hotels/{hotel_id}/bookings')
+async def hotel_bookings(
+    *,
+    connection: Connection,
+    hotel_id: PathId,
+    status: BookingStatus | None = None,
+) -> list[BookingSummaryResponse]:
+    summaries = await bookings.hotel_bookings(connection=connection, hotel_id=hotel_id, status=status)
+    return response_list_mapper(model=BookingSummaryResponse, entities=summaries)
+
+
+@router.get('/bookings/{booking_id}')
+async def get_booking(*, connection: Connection, booking_id: PathId) -> BookingDetailsResponse:
+    details = await bookings.get_booking(connection=connection, booking_id=booking_id)
+    return booking_details_mapper(details)
+
+
+@router.get('/bookings/{booking_id}/history')
+async def get_history(*, connection: Connection, booking_id: PathId) -> list[BookingHistoryResponse]:
+    history = await bookings.get_history(connection=connection, booking_id=booking_id)
+    return response_list_mapper(model=BookingHistoryResponse, entities=history)
+
+
+@router.patch('/bookings/{booking_id}/decision')
+async def decide_booking(
+    *,
+    connection: Connection,
+    booking_id: PathId,
+    request: BookingDecisionRequest,
+) -> BookingDetailsResponse:
+    details = await bookings.decide_booking(connection=connection, booking_id=booking_id, decision=request.decision)
+    return booking_details_mapper(details)
+
+
+@router.post('/bookings/{booking_id}/cancel')
+async def cancel_booking(*, connection: Connection, booking_id: PathId) -> BookingDetailsResponse:
+    details = await bookings.cancel_booking(connection=connection, booking_id=booking_id)
+    return booking_details_mapper(details)
+
+
+@router.post('/bookings/{booking_id}/rooms/{room_id}/cancel')
+async def cancel_room(*, connection: Connection, booking_id: PathId, room_id: PathId) -> BookingDetailsResponse:
+    details = await bookings.cancel_room(connection=connection, booking_id=booking_id, room_id=room_id)
+    return booking_details_mapper(details)

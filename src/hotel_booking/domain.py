@@ -1,0 +1,373 @@
+from dataclasses import dataclass
+from datetime import date, datetime
+from decimal import Decimal
+from enum import StrEnum
+
+
+class BookingStatus(StrEnum):
+    """Lifecycle of a booking."""
+
+    pending = 'pending'
+    """The rooms are reserved while the administrator reviews the booking."""
+    confirmed = 'confirmed'
+    """The administrator accepted the booking."""
+    checked_in = 'checked_in'
+    """At least one room has been checked into."""
+    checked_out = 'checked_out'
+    """The stays for all remaining rooms have ended."""
+    cancelled = 'cancelled'
+    """The booking no longer holds any rooms."""
+
+
+class HousekeepingStatus(StrEnum):
+    """Lifecycle of a housekeeping task."""
+
+    pending = 'pending'
+    """The room is waiting for cleaning."""
+    in_progress = 'in_progress'
+    """Cleaning has started."""
+    done = 'done'
+    """Cleaning is complete."""
+
+
+class BookingRequestStatus(StrEnum):
+    """Lifecycle of an internal booking request."""
+
+    pending = 'pending'
+    """The request is waiting for processing or retry."""
+    done = 'done'
+    """The booking was created."""
+    rejected = 'rejected'
+    """A booking rule prevented the reservation."""
+    failed = 'failed'
+    """The request reached its processing attempt limit."""
+
+
+@dataclass(frozen=True, slots=True)
+class Hotel:
+    """Hotel catalog entry."""
+
+    id: int
+    """Hotel identifier."""
+    name: str
+    """Hotel name."""
+    city: str
+    """City where the hotel is located."""
+
+
+@dataclass(frozen=True, slots=True)
+class RoomType:
+    """Room category in the catalog."""
+
+    id: int
+    """Room type identifier."""
+    name: str
+    """Room type name."""
+    capacity: int
+    """Maximum number of guests in a room of this type."""
+
+
+@dataclass(frozen=True, slots=True)
+class Room:
+    """Room in a hotel."""
+
+    id: int
+    """Room identifier."""
+    hotel_id: int
+    """Hotel that contains the room."""
+    room_type_id: int
+    """Room category identifier."""
+    number: str
+    """Room number within the hotel."""
+
+
+@dataclass(frozen=True, slots=True)
+class Guest:
+    """Registered guest."""
+
+    id: int
+    """Guest identifier."""
+    full_name: str
+    """Guest's full name."""
+    email: str
+    """Guest's email address."""
+
+
+@dataclass(frozen=True, slots=True)
+class Rate:
+    """Room tariff in effect on a given date."""
+
+    valid_from: date
+    """First day when this rate applies."""
+    nightly_rate: Decimal
+    """Price per night."""
+
+
+@dataclass(frozen=True, slots=True)
+class RateVersion(Rate):
+    """Recorded version of a room tariff."""
+
+    recorded_at: datetime
+    """Time when the tariff was recorded."""
+
+
+@dataclass(frozen=True, slots=True)
+class RateHistoryEntry(RateVersion):
+    """Room tariff with the end of its effective period."""
+
+    valid_to: date | None
+    """First day of the next rate, when one exists."""
+
+
+@dataclass(frozen=True, slots=True)
+class RoomQuote:
+    """Capacity and tariff used to validate a requested room."""
+
+    room_id: int
+    """Requested room identifier."""
+    capacity: int
+    """Maximum number of guests in the room."""
+    nightly_rate: Decimal | None
+    """Price per night if a tariff exists for the check-in date."""
+
+
+@dataclass(frozen=True, slots=True)
+class RoomPrice:
+    """Quoted price per night for a room."""
+
+    room_id: int
+    """Room identifier."""
+    nightly_rate: Decimal
+    """Price per night at the applicable tariff."""
+
+
+@dataclass(frozen=True, slots=True)
+class AvailableRoom(RoomPrice):
+    """Available room with its catalog details and quoted total."""
+
+    hotel_id: int
+    """Hotel that contains the room."""
+    hotel_name: str
+    """Name of the hotel."""
+    city: str
+    """City where the hotel is located."""
+    number: str
+    """Room number within the hotel."""
+    room_type: str
+    """Name of the room type."""
+    capacity: int
+    """Maximum number of guests in the room."""
+    total_amount: Decimal
+    """Price for all requested nights."""
+
+
+@dataclass(frozen=True, slots=True)
+class BookingRequest:
+    """Data required to reserve rooms."""
+
+    guest_id: int
+    """Guest responsible for the booking."""
+    hotel_id: int
+    """Hotel containing all requested rooms."""
+    room_ids: list[int]
+    """Identifiers of the requested rooms."""
+    guest_count: int
+    """Number of people staying in the requested rooms."""
+    check_in: date
+    """First night of the stay."""
+    check_out: date
+    """Departure date, excluded from the stay."""
+
+
+@dataclass(frozen=True, slots=True)
+class QueuedBookingRequest:
+    """Processing state stored for a queued booking."""
+
+    id: int
+    """Internal request identifier."""
+    status: BookingRequestStatus
+    """Current processing status."""
+    attempts: int
+    """Number of completed processing attempts."""
+
+
+@dataclass(frozen=True, slots=True)
+class BookingSummary:
+    """Booking and the current total of its active room positions."""
+
+    id: int
+    """Booking identifier."""
+    guest_id: int
+    """Guest responsible for the booking."""
+    hotel_id: int
+    """Hotel containing the booked rooms."""
+    status: BookingStatus
+    """Current booking status."""
+    created_at: datetime
+    """Time when the booking was created."""
+    total_amount: Decimal
+    """Price of all uncancelled room positions."""
+
+
+@dataclass(frozen=True, slots=True)
+class BookingPosition:
+    """Room position used to check whether a room is still reserved."""
+
+    room_id: int
+    """Reserved room identifier."""
+    cancelled_at: datetime | None
+    """Time when the room position was cancelled, if applicable."""
+
+
+@dataclass(frozen=True, slots=True)
+class BookingRoom(BookingPosition):
+    """Booked room with the planned and actual stay dates."""
+
+    room_number: str
+    """Room number within the hotel."""
+    check_in: date
+    """Planned arrival date."""
+    check_out: date
+    """Planned departure date."""
+    agreed_nightly_rate: Decimal
+    """Price per night fixed at the time of booking."""
+    checked_in_at: datetime | None
+    """Actual check-in time, if the guest has arrived."""
+    checked_out_at: datetime | None
+    """Actual checkout time, if the guest has departed."""
+
+
+@dataclass(frozen=True, slots=True)
+class BookingDetails:
+    """Booking summary and its room positions."""
+
+    booking: BookingSummary
+    """Booking with the total price of active room positions."""
+    rooms: list[BookingRoom]
+    """Reserved rooms and their actual check-in and checkout times."""
+
+
+@dataclass(frozen=True, slots=True)
+class BookingStatusChange:
+    """Entry in the booking status history."""
+
+    id: int
+    """History entry identifier."""
+    booking_id: int
+    """Booking whose status changed."""
+    previous_status: BookingStatus | None
+    """Status before the change, absent when the booking was created."""
+    new_status: BookingStatus
+    """Status recorded by the change."""
+    changed_at: datetime
+    """Time when the status change was recorded."""
+
+
+@dataclass(frozen=True, slots=True)
+class BookingPositionCounts:
+    """Counts used to reconcile the booking status."""
+
+    active: int
+    """Number of uncancelled room positions."""
+    unfinished: int
+    """Number of uncancelled positions without a recorded checkout."""
+
+
+@dataclass(frozen=True, slots=True)
+class RoomStay:
+    """Actual stay in a booked room."""
+
+    id: int
+    """Stay identifier."""
+    booking_id: int
+    """Booking associated with the stay."""
+    room_id: int
+    """Room where the guest stayed."""
+    checked_in_at: datetime
+    """Actual check-in time."""
+    checked_out_at: datetime | None
+    """Actual checkout time, if the guest has departed."""
+
+
+@dataclass(frozen=True, slots=True)
+class HousekeepingTask:
+    """Cleaning task created after a stay ends."""
+
+    id: int
+    """Task identifier."""
+    room_stay_id: int
+    """Stay after which the task was created."""
+    booking_id: int
+    """Booking associated with the completed stay."""
+    room_id: int
+    """Room that needs cleaning."""
+    hotel_id: int
+    """Hotel that contains the room."""
+    status: HousekeepingStatus
+    """Current cleaning status."""
+    created_at: datetime
+    """Time when the task was created."""
+    started_at: datetime | None
+    """Time when cleaning started, if applicable."""
+    completed_at: datetime | None
+    """Time when cleaning finished, if applicable."""
+
+
+@dataclass(frozen=True, slots=True)
+class DailyOccupancy:
+    """Booked rooms for one night in a hotel."""
+
+    stay_date: date
+    """Date on which the night begins."""
+    total_rooms: int
+    """Number of rooms in the current hotel catalog."""
+    booked_rooms: int
+    """Number of rooms with a non-cancelled position on this night."""
+    occupancy_percent: Decimal | None
+    """Share of booked rooms as a percentage, if the hotel has rooms."""
+
+
+@dataclass(frozen=True, slots=True)
+class BookingValueByRoomType:
+    """Value of booked nights for a room category in the report period."""
+
+    room_type_id: int
+    """Identifier of the room category."""
+    room_type: str
+    """Current name of the room category."""
+    booked_nights: int
+    """Number of non-cancelled room nights within the period."""
+    total_amount: Decimal
+    """Sum based on the rates agreed at booking time."""
+
+
+@dataclass(frozen=True, slots=True)
+class DailyBookingStatusChanges:
+    """Number of entries into a booking status on a given day."""
+
+    event_date: date
+    """Calendar date of the status changes in UTC."""
+    status: BookingStatus
+    """Status reached by the bookings."""
+    event_count: int
+    """Number of history entries for this status and day."""
+
+
+class DomainError(Exception):
+    code: str
+
+    def __init__(self, *, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class NotFound(DomainError):
+    """The requested entity does not exist."""
+
+
+class Conflict(DomainError):
+    """The operation is incompatible with the current state."""
+
+
+class InvalidRequest(DomainError):
+    """Input violates a booking or catalog rule."""

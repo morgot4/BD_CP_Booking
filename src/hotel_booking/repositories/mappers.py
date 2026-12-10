@@ -1,0 +1,179 @@
+import asyncpg
+
+from hotel_booking.domain import (
+    AvailableRoom,
+    BookingPosition,
+    BookingPositionCounts,
+    BookingRequestStatus,
+    BookingRoom,
+    BookingStatus,
+    BookingStatusChange,
+    BookingSummary,
+    BookingValueByRoomType,
+    DailyBookingStatusChanges,
+    DailyOccupancy,
+    Guest,
+    Hotel,
+    HousekeepingStatus,
+    HousekeepingTask,
+    QueuedBookingRequest,
+    Rate,
+    RateHistoryEntry,
+    RateVersion,
+    Room,
+    RoomQuote,
+    RoomStay,
+    RoomType,
+)
+
+
+def hotel_mapper(row: asyncpg.Record) -> Hotel:
+    return Hotel(id=row['id'], name=row['name'], city=row['city'])
+
+
+def room_type_mapper(row: asyncpg.Record) -> RoomType:
+    return RoomType(id=row['id'], name=row['name'], capacity=row['capacity'])
+
+
+def room_mapper(row: asyncpg.Record) -> Room:
+    return Room(id=row['id'], hotel_id=row['hotel_id'], room_type_id=row['room_type_id'], number=row['number'])
+
+
+def guest_mapper(row: asyncpg.Record) -> Guest:
+    return Guest(id=row['id'], full_name=row['full_name'], email=row['email'])
+
+
+def rate_mapper(row: asyncpg.Record) -> Rate:
+    return Rate(valid_from=row['valid_from'], nightly_rate=row['nightly_rate'])
+
+
+def rate_version_mapper(row: asyncpg.Record) -> RateVersion:
+    return RateVersion(valid_from=row['valid_from'], nightly_rate=row['nightly_rate'], recorded_at=row['recorded_at'])
+
+
+def rate_history_mapper(row: asyncpg.Record) -> RateHistoryEntry:
+    return RateHistoryEntry(
+        valid_from=row['valid_from'],
+        valid_to=row['valid_to'],
+        nightly_rate=row['nightly_rate'],
+        recorded_at=row['recorded_at'],
+    )
+
+
+def room_quote_mapper(row: asyncpg.Record) -> RoomQuote:
+    return RoomQuote(room_id=row['room_id'], capacity=row['capacity'], nightly_rate=row['nightly_rate'])
+
+
+def available_room_mapper(row: asyncpg.Record) -> AvailableRoom:
+    return AvailableRoom(
+        room_id=row['room_id'],
+        hotel_id=row['hotel_id'],
+        hotel_name=row['hotel_name'],
+        city=row['city'],
+        number=row['number'],
+        room_type=row['room_type'],
+        capacity=row['capacity'],
+        nightly_rate=row['nightly_rate'],
+        total_amount=row['total_amount'],
+    )
+
+
+def booking_summary_mapper(row: asyncpg.Record) -> BookingSummary:
+    return BookingSummary(
+        id=row['id'],
+        guest_id=row['guest_id'],
+        hotel_id=row['hotel_id'],
+        status=BookingStatus(row['status']),
+        created_at=row['created_at'],
+        total_amount=row['total_amount'],
+    )
+
+
+def booking_position_mapper(row: asyncpg.Record) -> BookingPosition:
+    return BookingPosition(room_id=row['room_id'], cancelled_at=row['cancelled_at'])
+
+
+def booking_room_mapper(row: asyncpg.Record) -> BookingRoom:
+    return BookingRoom(
+        room_id=row['room_id'],
+        room_number=row['room_number'],
+        check_in=row['check_in'],
+        check_out=row['check_out'],
+        agreed_nightly_rate=row['agreed_nightly_rate'],
+        cancelled_at=row['cancelled_at'],
+        checked_in_at=row['checked_in_at'],
+        checked_out_at=row['checked_out_at'],
+    )
+
+
+def booking_history_mapper(row: asyncpg.Record) -> BookingStatusChange:
+    previous_status = row['previous_status']
+    return BookingStatusChange(
+        id=row['id'],
+        booking_id=row['booking_id'],
+        previous_status=BookingStatus(previous_status) if previous_status is not None else None,
+        new_status=BookingStatus(row['new_status']),
+        changed_at=row['changed_at'],
+    )
+
+
+def booking_position_counts_mapper(row: asyncpg.Record) -> BookingPositionCounts:
+    return BookingPositionCounts(active=row['active'], unfinished=row['unfinished'])
+
+
+def room_stay_mapper(row: asyncpg.Record) -> RoomStay:
+    return RoomStay(
+        id=row['id'],
+        booking_id=row['booking_id'],
+        room_id=row['room_id'],
+        checked_in_at=row['checked_in_at'],
+        checked_out_at=row['checked_out_at'],
+    )
+
+
+def housekeeping_task_mapper(row: asyncpg.Record) -> HousekeepingTask:
+    return HousekeepingTask(
+        id=row['id'],
+        room_stay_id=row['room_stay_id'],
+        booking_id=row['booking_id'],
+        room_id=row['room_id'],
+        hotel_id=row['hotel_id'],
+        status=HousekeepingStatus(row['status']),
+        created_at=row['created_at'],
+        started_at=row['started_at'],
+        completed_at=row['completed_at'],
+    )
+
+
+def queued_booking_request_mapper(row: asyncpg.Record) -> QueuedBookingRequest:
+    return QueuedBookingRequest(
+        id=row['id'],
+        status=BookingRequestStatus(row['status']),
+        attempts=row['attempts'],
+    )
+
+
+def occupancy_mapper(row: asyncpg.Record) -> DailyOccupancy:
+    return DailyOccupancy(
+        stay_date=row['stay_date'],
+        total_rooms=row['total_rooms'],
+        booked_rooms=row['booked_rooms'],
+        occupancy_percent=row['occupancy_percent'],
+    )
+
+
+def booking_value_mapper(row: asyncpg.Record) -> BookingValueByRoomType:
+    return BookingValueByRoomType(
+        room_type_id=row['room_type_id'],
+        room_type=row['room_type'],
+        booked_nights=row['booked_nights'],
+        total_amount=row['total_amount'],
+    )
+
+
+def status_changes_mapper(row: asyncpg.Record) -> DailyBookingStatusChanges:
+    return DailyBookingStatusChanges(
+        event_date=row['event_date'],
+        status=BookingStatus(row['status']),
+        event_count=row['event_count'],
+    )

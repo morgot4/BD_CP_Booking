@@ -1,0 +1,103 @@
+import asyncpg
+
+from hotel_booking.domain import HousekeepingStatus, HousekeepingTask, RoomStay
+from hotel_booking.repositories.mappers import housekeeping_task_mapper, room_stay_mapper
+
+HOUSEKEEPING_SQL: str = """
+    SELECT task.*, stay.booking_id, stay.room_id, room.hotel_id
+    FROM housekeeping_tasks AS task
+    JOIN room_stays AS stay ON stay.id = task.room_stay_id
+    JOIN rooms AS room ON room.id = stay.room_id
+"""
+
+
+async def get_stay(*, connection: asyncpg.Connection, booking_id: int, room_id: int) -> RoomStay | None:
+    row = await connection.fetchrow(
+        'SELECT * FROM room_stays WHERE booking_id = $1 AND room_id = $2',
+        booking_id,
+        room_id,
+    )
+    return room_stay_mapper(row) if row is not None else None
+
+
+async def has_active_stay(*, connection: asyncpg.Connection, room_id: int) -> bool:
+    return await connection.fetchval(
+        'SELECT EXISTS (SELECT 1 FROM room_stays WHERE room_id = $1 AND checked_out_at IS NULL)',
+        room_id,
+    )
+
+
+async def has_pending_cleaning(*, connection: asyncpg.Connection, room_id: int) -> bool:
+    return await connection.fetchval(
+        """
+        SELECT EXISTS (
+            SELECT 1 FROM housekeeping_tasks AS task
+            JOIN room_stays AS stay ON stay.id = task.room_stay_id
+            WHERE stay.room_id = $1 AND task.status <> 'done'
+        )
+        """,
+        room_id,
+    )
+
+
+async def create_stay(*, connection: asyncpg.Connection, booking_id: int, room_id: int) -> RoomStay:
+    row = await connection.fetchrow(
+        'INSERT INTO room_stays (booking_id, room_id) VALUES ($1, $2) RETURNING *',
+        booking_id,
+        room_id,
+    )
+    return room_stay_mapper(row)
+
+
+async def close_stay(*, connection: asyncpg.Connection, stay_id: int) -> RoomStay:
+    row = await connection.fetchrow(
+        'UPDATE room_stays SET checked_out_at = statement_timestamp() WHERE id = $1 RETURNING *',
+        stay_id,
+    )
+    return room_stay_mapper(row)
+
+
+async def create_cleaning_task(*, connection: asyncpg.Connection, stay_id: int) -> None:
+    await connection.execute('INSERT INTO housekeeping_tasks (room_stay_id) VALUES ($1)', stay_id)
+
+
+async def get_cleaning_task(*, connection: asyncpg.Connection, task_id: int) -> HousekeepingTask | None:
+    row = await connection.fetchrow(f'{HOUSEKEEPING_SQL} WHERE task.id = $1', task_id)
+    return housekeeping_task_mapper(row) if row is not None else None
+
+
+async def list_cleaning_tasks(
+    *,
+    connection: asyncpg.Connection,
+    hotel_id: int,
+    status: HousekeepingStatus | None,
+) -> list[HousekeepingTask]:
+    rows = await connection.fetch(
+        f"""
+        {HOUSEKEEPING_SQL}
+        WHERE room.hotel_id = $1 AND ($2::housekeeping_status IS NULL OR task.status = $2)
+        ORDER BY task.created_at, task.id
+        """,
+        hotel_id,
+        status,
+    )
+    return [housekeeping_task_mapper(row) for row in rows]
+
+
+async def update_cleaning_status(
+    *,
+    connection: asyncpg.Connection,
+    task_id: int,
+    status: HousekeepingStatus,
+) -> None:
+    await connection.execute(
+        """
+        UPDATE housekeeping_tasks SET status = $2::housekeeping_status,
+            started_at = CASE WHEN $2::housekeeping_status = 'in_progress'
+                              THEN statement_timestamp() ELSE started_at END,
+            completed_at = CASE WHEN $2::housekeeping_status = 'done' THEN statement_timestamp() ELSE completed_at END
+        WHERE id = $1
+        """,
+        task_id,
+        status,
+    )

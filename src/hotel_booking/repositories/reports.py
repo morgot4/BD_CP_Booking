@@ -1,0 +1,48 @@
+from datetime import date
+from importlib.resources import files
+
+import asyncpg
+
+from hotel_booking.domain import BookingValueByRoomType, DailyBookingStatusChanges, DailyOccupancy
+from hotel_booking.repositories.mappers import booking_value_mapper, occupancy_mapper, status_changes_mapper
+
+OCCUPANCY_SQL: str = files('hotel_booking.repositories').joinpath('queries/occupancy_by_day.sql').read_text('utf-8')
+BOOKING_VALUE_SQL: str = (
+    files('hotel_booking.repositories').joinpath('queries/booking_value_by_room_type.sql').read_text('utf-8')
+)
+STATUS_CHANGES_SQL: str = (
+    files('hotel_booking.repositories').joinpath('queries/booking_status_changes_by_day.sql').read_text('utf-8')
+)
+
+
+async def occupancy_by_day(
+    *,
+    connection: asyncpg.Connection,
+    hotel_id: int,
+    date_from: date,
+    date_to: date,
+) -> list[DailyOccupancy]:
+    rows = await connection.fetch(OCCUPANCY_SQL, hotel_id, date_from, date_to)
+    return [occupancy_mapper(row) for row in rows]
+
+
+async def booking_value_by_room_type(
+    *,
+    connection: asyncpg.Connection,
+    hotel_id: int,
+    date_from: date,
+    date_to: date,
+) -> list[BookingValueByRoomType]:
+    rows = await connection.fetch(BOOKING_VALUE_SQL, hotel_id, date_from, date_to)
+    return [booking_value_mapper(row) for row in rows]
+
+
+async def booking_status_changes_by_day(
+    *,
+    connection: asyncpg.Connection,
+    hotel_id: int,
+    date_from: date,
+    date_to: date,
+) -> list[DailyBookingStatusChanges]:
+    rows = await connection.fetch(STATUS_CHANGES_SQL, hotel_id, date_from, date_to)
+    return [status_changes_mapper(row) for row in rows]

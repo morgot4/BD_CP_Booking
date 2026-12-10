@@ -1,0 +1,1074 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dineug/erd-editor/main/json-schema/schema.json",
+  "version": "3.0.0",
+  "settings": {
+    "originX": 0,
+    "originY": 0,
+    "zoomLevel": 0.72,
+    "show": 429,
+    "database": 16,
+    "databaseName": "hotel_booking",
+    "canvasType": "ERD",
+    "language": 1,
+    "tableNameCase": 8,
+    "columnNameCase": 8,
+    "bracketType": 1,
+    "relationshipDataTypeSync": true,
+    "columnOrder": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "maxWidthComment": 190,
+    "lockSettings": 63
+  },
+  "doc": {
+    "tableIds": [
+      "LCL8hKUylhLDUDTfeK4M",
+      "vEsShjVedJWSK_wIQxqm",
+      "RJlZOPy9L84D8nEVAOs8",
+      "IqvLMQMQARPsRkOwylEN",
+      "noMLb3gzhaXedGXi7K_A",
+      "WBegBqGIzH7k6SGwPofD",
+      "QjVZYNvH7bZ6OPaBBT8s",
+      "RA3LQrrSfW7hdyDU0W2L",
+      "9Xy8O4MWsd1R36827gtt",
+      "XcyEPklsGxrbMSPz-RmD",
+      "myxNh3KgHobiYzPoWjYD"
+    ],
+    "relationshipIds": [
+      "LGKQuUXCQbRhb18yv778",
+      "UfyeQCg5X0FdJLlozwc-",
+      "NaiPCPwT2M8qCaBNxZ7M",
+      "bTnIK5YdqgafrKH-Ogrn",
+      "55kYQ7b9mkSEiFpRmfLL",
+      "lE07AqlkiN4cf8Hv6mF6",
+      "ktvjbsohh8Z3aP7XMNUJ",
+      "rmQbUFjPtc4oJRJu7b37",
+      "5Crm1_HV-KrF4aTOcw0F",
+      "t6XunJuaGnNrZhfM1IWN",
+      "sNdgzttxg6If1lLUn_I1"
+    ],
+    "indexIds": [
+      "6SKGJMEQCF8xyBcSzfjb",
+      "bOIRBXA8-NvYnfvJv9Cu",
+      "_65nEZ2jCuXS5vMbwdkQ",
+      "IhDM7Q3mKSVCi51gCRE6",
+      "Ffk7ETNz4ppS97dMQBC_",
+      "BX_qo0lLSCWO7wvkQc3t",
+      "elMmPLjPI2sBENqsjUC3",
+      "iMHtF3CLbQgphLB9VzeE",
+      "1GVLwtDiE7wOf6NJBEj2",
+      "JZayL_sj7vrs0ulNRFH4"
+    ]
+  },
+  "collections": {
+    "tableEntities": {
+      "9Xy8O4MWsd1R36827gtt": {
+        "id": "9Xy8O4MWsd1R36827gtt",
+        "name": "room_stays",
+        "comment": "Фактическое проживание",
+        "columnIds": [
+          "OikPpgiuwL-aNmi4-eFX",
+          "eC2eeJFdI5hr1UBxnA73",
+          "A1xSAMMfpX93pKam97xH",
+          "YI7glliSGW_fAGwp2Bi7",
+          "fXs5wDNR77Kf_ihVuoU8"
+        ],
+        "ui": {
+          "x": 46,
+          "y": 412
+        }
+      },
+      "IqvLMQMQARPsRkOwylEN": {
+        "id": "IqvLMQMQARPsRkOwylEN",
+        "name": "room_rates",
+        "comment": "История тарифов",
+        "columnIds": [
+          "AlG-fRlqkBuN0b8Grunz",
+          "Aw0v9NDSUJeQBswmEp27",
+          "WokwrxZeyDXkPjqpBUqr",
+          "skbPXAM02VZaWpkUNOqH"
+        ],
+        "ui": {
+          "x": 46,
+          "y": 200
+        }
+      },
+      "LCL8hKUylhLDUDTfeK4M": {
+        "id": "LCL8hKUylhLDUDTfeK4M",
+        "name": "hotels",
+        "comment": "Гостиницы",
+        "columnIds": [
+          "CBhNQPlJZQzh2qcLRYRv",
+          "3pDNKLo8DpH9_4x4mgv-",
+          "Yyusyo2hD6hRFUVGuR1U"
+        ],
+        "ui": {
+          "x": 565,
+          "y": 30
+        }
+      },
+      "QjVZYNvH7bZ6OPaBBT8s": {
+        "id": "QjVZYNvH7bZ6OPaBBT8s",
+        "name": "booking_rooms",
+        "comment": "Позиции брони и даты",
+        "columnIds": [
+          "j7rThReC6bB0KBRV4JeQ",
+          "Wigh5BUrOZObTEFnwAzW",
+          "oYd7u8lMmJ7BpY_LvwPy",
+          "-k1La_sxDOWbvr7iDxyV",
+          "VpV7xkMd-PX7dOOsJsFg",
+          "kHaGliua9mSc8Vs64dJR",
+          "girZDcfadhErLXjK8BLq"
+        ],
+        "ui": {
+          "x": 520,
+          "y": 412
+        }
+      },
+      "RA3LQrrSfW7hdyDU0W2L": {
+        "id": "RA3LQrrSfW7hdyDU0W2L",
+        "name": "booking_status_history",
+        "comment": "Журнал статусов брони",
+        "columnIds": [
+          "ssGj7E3tndGE4LP-ga4R",
+          "TTRRaQRZfyBHyLuHGEq0",
+          "3VvGlO7_lyoWFj4-r4VV",
+          "UCprEvtlbKcGgmzkcMwm",
+          "RR189unT3fQUqhjhQ-_w"
+        ],
+        "ui": {
+          "x": 960,
+          "y": 412
+        }
+      },
+      "RJlZOPy9L84D8nEVAOs8": {
+        "id": "RJlZOPy9L84D8nEVAOs8",
+        "name": "rooms",
+        "comment": "Номера гостиницы",
+        "columnIds": [
+          "HN8J-hv62wUV3hqsOmKE",
+          "KVA4s02xA_XkHH_MHD9x",
+          "2CEQqBiYnszc0v_vUQxm",
+          "JOxwFdny_qNm9M0w1uEw"
+        ],
+        "ui": {
+          "x": 550,
+          "y": 200
+        }
+      },
+      "WBegBqGIzH7k6SGwPofD": {
+        "id": "WBegBqGIzH7k6SGwPofD",
+        "name": "bookings",
+        "comment": "Заявки и текущие статусы",
+        "columnIds": [
+          "-9OUvNzAcwhbenR_rgfM",
+          "s_RBowXcnFNf5qqgSko3",
+          "JjpEdo-CEh-BJdiPDa_d",
+          "ZmAOi4Hr-eQDYKgvyeBC",
+          "GydXZw6mLQvuT8X4hBQK"
+        ],
+        "ui": {
+          "x": 935,
+          "y": 200
+        }
+      },
+      "XcyEPklsGxrbMSPz-RmD": {
+        "id": "XcyEPklsGxrbMSPz-RmD",
+        "name": "housekeeping_tasks",
+        "comment": "Уборка после выезда",
+        "columnIds": [
+          "mBjqDOOCwsPiGwTX_B5s",
+          "Vu48QXSMO8bRAp-DsmYX",
+          "KgWMzn1_sF7INvxEEOjz",
+          "fTfQtXFytgpNmGue4Q4p",
+          "XMw2rlChDvddHuNNUbry",
+          "AkFjelcChuFoSoyFzJth"
+        ],
+        "ui": {
+          "x": 46,
+          "y": 608
+        }
+      },
+      "myxNh3KgHobiYzPoWjYD": {
+        "id": "myxNh3KgHobiYzPoWjYD",
+        "name": "local_queue_booking_request",
+        "comment": "Результаты заявок на бронь",
+        "columnIds": [
+          "bM9oBf3l4HA6z2zDBsCQ",
+          "R-UObg3HVoYsn6sKEV4Q",
+          "u-APYOujBdQu4p-dW0uE",
+          "bjv1Pcj_VFT6EBNrCFme",
+          "mChSeZKdVbXTvt_bhPJd",
+          "lsRBqAm6tCa2MRAK9eoC",
+          "E4j7bKoKYs7F016_1SVv",
+          "8JsOAaxBknmZUavIHocI"
+        ],
+        "ui": {
+          "x": 1390,
+          "y": 30
+        }
+      },
+      "noMLb3gzhaXedGXi7K_A": {
+        "id": "noMLb3gzhaXedGXi7K_A",
+        "name": "guests",
+        "comment": "Гости",
+        "columnIds": [
+          "AUbLyVlcGk4kYeiLYu61",
+          "NKF7Sv99EdnFth7MvoOl",
+          "0mf9R5dD4pZBMjdWM63-"
+        ],
+        "ui": {
+          "x": 985,
+          "y": 30
+        }
+      },
+      "vEsShjVedJWSK_wIQxqm": {
+        "id": "vEsShjVedJWSK_wIQxqm",
+        "name": "room_types",
+        "comment": "Типы номеров и вместимость",
+        "columnIds": [
+          "VtIDtUwP6sEk9bQoym0t",
+          "b1RPOncY6jZBW-PC0Syb",
+          "8XC-vDDbtApCCPD0VPsy"
+        ],
+        "ui": {
+          "x": 62,
+          "y": 30
+        }
+      }
+    },
+    "tableColumnEntities": {
+      "A1xSAMMfpX93pKam97xH": {
+        "id": "A1xSAMMfpX93pKam97xH",
+        "tableId": "9Xy8O4MWsd1R36827gtt",
+        "name": "room_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "OikPpgiuwL-aNmi4-eFX": {
+        "id": "OikPpgiuwL-aNmi4-eFX",
+        "tableId": "9Xy8O4MWsd1R36827gtt",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "YI7glliSGW_fAGwp2Bi7": {
+        "id": "YI7glliSGW_fAGwp2Bi7",
+        "tableId": "9Xy8O4MWsd1R36827gtt",
+        "name": "checked_in_at",
+        "dataType": "TIMESTAMPTZ",
+        "default": "statement_timestamp()",
+        "options": 8
+      },
+      "eC2eeJFdI5hr1UBxnA73": {
+        "id": "eC2eeJFdI5hr1UBxnA73",
+        "tableId": "9Xy8O4MWsd1R36827gtt",
+        "name": "booking_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "fXs5wDNR77Kf_ihVuoU8": {
+        "id": "fXs5wDNR77Kf_ihVuoU8",
+        "tableId": "9Xy8O4MWsd1R36827gtt",
+        "name": "checked_out_at",
+        "comment": "Пустое значение означает открытое проживание. При новом заселении приложение проверяет это под блокировкой номера.",
+        "dataType": "TIMESTAMPTZ",
+        "options": 0
+      },
+      "AlG-fRlqkBuN0b8Grunz": {
+        "id": "AlG-fRlqkBuN0b8Grunz",
+        "tableId": "IqvLMQMQARPsRkOwylEN",
+        "name": "room_id",
+        "dataType": "BIGINT",
+        "options": 10
+      },
+      "Aw0v9NDSUJeQBswmEp27": {
+        "id": "Aw0v9NDSUJeQBswmEp27",
+        "tableId": "IqvLMQMQARPsRkOwylEN",
+        "name": "valid_from",
+        "comment": "Первый день действия цены. Период заканчивается с началом следующего тарифа.",
+        "dataType": "DATE",
+        "options": 10
+      },
+      "WokwrxZeyDXkPjqpBUqr": {
+        "id": "WokwrxZeyDXkPjqpBUqr",
+        "tableId": "IqvLMQMQARPsRkOwylEN",
+        "name": "nightly_rate",
+        "dataType": "NUMERIC(10, 2)",
+        "options": 8
+      },
+      "skbPXAM02VZaWpkUNOqH": {
+        "id": "skbPXAM02VZaWpkUNOqH",
+        "tableId": "IqvLMQMQARPsRkOwylEN",
+        "name": "recorded_at",
+        "comment": "Время записи версии.",
+        "dataType": "TIMESTAMPTZ",
+        "default": "statement_timestamp()",
+        "options": 8
+      },
+      "3pDNKLo8DpH9_4x4mgv-": {
+        "id": "3pDNKLo8DpH9_4x4mgv-",
+        "tableId": "LCL8hKUylhLDUDTfeK4M",
+        "name": "name",
+        "dataType": "TEXT",
+        "options": 8
+      },
+      "CBhNQPlJZQzh2qcLRYRv": {
+        "id": "CBhNQPlJZQzh2qcLRYRv",
+        "tableId": "LCL8hKUylhLDUDTfeK4M",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "Yyusyo2hD6hRFUVGuR1U": {
+        "id": "Yyusyo2hD6hRFUVGuR1U",
+        "tableId": "LCL8hKUylhLDUDTfeK4M",
+        "name": "city",
+        "dataType": "TEXT",
+        "options": 8
+      },
+      "-k1La_sxDOWbvr7iDxyV": {
+        "id": "-k1La_sxDOWbvr7iDxyV",
+        "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+        "name": "check_in",
+        "dataType": "DATE",
+        "options": 8
+      },
+      "VpV7xkMd-PX7dOOsJsFg": {
+        "id": "VpV7xkMd-PX7dOOsJsFg",
+        "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+        "name": "check_out",
+        "dataType": "DATE",
+        "options": 8
+      },
+      "Wigh5BUrOZObTEFnwAzW": {
+        "id": "Wigh5BUrOZObTEFnwAzW",
+        "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+        "name": "room_id",
+        "dataType": "BIGINT",
+        "options": 10
+      },
+      "girZDcfadhErLXjK8BLq": {
+        "id": "girZDcfadhErLXjK8BLq",
+        "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+        "name": "cancelled_at",
+        "comment": "Пустое значение означает, что позиция удерживает номер на указанные даты.",
+        "dataType": "TIMESTAMPTZ",
+        "options": 0
+      },
+      "j7rThReC6bB0KBRV4JeQ": {
+        "id": "j7rThReC6bB0KBRV4JeQ",
+        "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+        "name": "booking_id",
+        "dataType": "BIGINT",
+        "options": 10
+      },
+      "kHaGliua9mSc8Vs64dJR": {
+        "id": "kHaGliua9mSc8Vs64dJR",
+        "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+        "name": "agreed_nightly_rate",
+        "comment": "Цена за ночь, зафиксированная при бронировании.",
+        "dataType": "NUMERIC(10, 2)",
+        "options": 8
+      },
+      "oYd7u8lMmJ7BpY_LvwPy": {
+        "id": "oYd7u8lMmJ7BpY_LvwPy",
+        "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+        "name": "hotel_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "3VvGlO7_lyoWFj4-r4VV": {
+        "id": "3VvGlO7_lyoWFj4-r4VV",
+        "tableId": "RA3LQrrSfW7hdyDU0W2L",
+        "name": "previous_status",
+        "dataType": "booking_status",
+        "options": 0
+      },
+      "RR189unT3fQUqhjhQ-_w": {
+        "id": "RR189unT3fQUqhjhQ-_w",
+        "tableId": "RA3LQrrSfW7hdyDU0W2L",
+        "name": "changed_at",
+        "dataType": "TIMESTAMPTZ",
+        "default": "statement_timestamp()",
+        "options": 8
+      },
+      "TTRRaQRZfyBHyLuHGEq0": {
+        "id": "TTRRaQRZfyBHyLuHGEq0",
+        "tableId": "RA3LQrrSfW7hdyDU0W2L",
+        "name": "booking_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "UCprEvtlbKcGgmzkcMwm": {
+        "id": "UCprEvtlbKcGgmzkcMwm",
+        "tableId": "RA3LQrrSfW7hdyDU0W2L",
+        "name": "new_status",
+        "dataType": "booking_status",
+        "options": 8
+      },
+      "ssGj7E3tndGE4LP-ga4R": {
+        "id": "ssGj7E3tndGE4LP-ga4R",
+        "tableId": "RA3LQrrSfW7hdyDU0W2L",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "2CEQqBiYnszc0v_vUQxm": {
+        "id": "2CEQqBiYnszc0v_vUQxm",
+        "tableId": "RJlZOPy9L84D8nEVAOs8",
+        "name": "room_type_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "HN8J-hv62wUV3hqsOmKE": {
+        "id": "HN8J-hv62wUV3hqsOmKE",
+        "tableId": "RJlZOPy9L84D8nEVAOs8",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "JOxwFdny_qNm9M0w1uEw": {
+        "id": "JOxwFdny_qNm9M0w1uEw",
+        "tableId": "RJlZOPy9L84D8nEVAOs8",
+        "name": "number",
+        "dataType": "TEXT",
+        "options": 8
+      },
+      "KVA4s02xA_XkHH_MHD9x": {
+        "id": "KVA4s02xA_XkHH_MHD9x",
+        "tableId": "RJlZOPy9L84D8nEVAOs8",
+        "name": "hotel_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "-9OUvNzAcwhbenR_rgfM": {
+        "id": "-9OUvNzAcwhbenR_rgfM",
+        "tableId": "WBegBqGIzH7k6SGwPofD",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "GydXZw6mLQvuT8X4hBQK": {
+        "id": "GydXZw6mLQvuT8X4hBQK",
+        "tableId": "WBegBqGIzH7k6SGwPofD",
+        "name": "created_at",
+        "dataType": "TIMESTAMPTZ",
+        "default": "statement_timestamp()",
+        "options": 8
+      },
+      "JjpEdo-CEh-BJdiPDa_d": {
+        "id": "JjpEdo-CEh-BJdiPDa_d",
+        "tableId": "WBegBqGIzH7k6SGwPofD",
+        "name": "guest_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "ZmAOi4Hr-eQDYKgvyeBC": {
+        "id": "ZmAOi4Hr-eQDYKgvyeBC",
+        "tableId": "WBegBqGIzH7k6SGwPofD",
+        "name": "status",
+        "comment": "Статусы pending, confirmed, checked_in, checked_out, cancelled.",
+        "dataType": "booking_status",
+        "default": "'pending'",
+        "options": 8
+      },
+      "s_RBowXcnFNf5qqgSko3": {
+        "id": "s_RBowXcnFNf5qqgSko3",
+        "tableId": "WBegBqGIzH7k6SGwPofD",
+        "name": "hotel_id",
+        "dataType": "BIGINT",
+        "options": 8
+      },
+      "AkFjelcChuFoSoyFzJth": {
+        "id": "AkFjelcChuFoSoyFzJth",
+        "tableId": "XcyEPklsGxrbMSPz-RmD",
+        "name": "completed_at",
+        "dataType": "TIMESTAMPTZ",
+        "options": 0
+      },
+      "KgWMzn1_sF7INvxEEOjz": {
+        "id": "KgWMzn1_sF7INvxEEOjz",
+        "tableId": "XcyEPklsGxrbMSPz-RmD",
+        "name": "status",
+        "comment": "Статусы pending, in_progress, done.",
+        "dataType": "housekeeping_status",
+        "default": "'pending'",
+        "options": 8
+      },
+      "Vu48QXSMO8bRAp-DsmYX": {
+        "id": "Vu48QXSMO8bRAp-DsmYX",
+        "tableId": "XcyEPklsGxrbMSPz-RmD",
+        "name": "room_stay_id",
+        "dataType": "BIGINT",
+        "options": 12
+      },
+      "XMw2rlChDvddHuNNUbry": {
+        "id": "XMw2rlChDvddHuNNUbry",
+        "tableId": "XcyEPklsGxrbMSPz-RmD",
+        "name": "started_at",
+        "dataType": "TIMESTAMPTZ",
+        "options": 0
+      },
+      "fTfQtXFytgpNmGue4Q4p": {
+        "id": "fTfQtXFytgpNmGue4Q4p",
+        "tableId": "XcyEPklsGxrbMSPz-RmD",
+        "name": "created_at",
+        "dataType": "TIMESTAMPTZ",
+        "default": "statement_timestamp()",
+        "options": 8
+      },
+      "mBjqDOOCwsPiGwTX_B5s": {
+        "id": "mBjqDOOCwsPiGwTX_B5s",
+        "tableId": "XcyEPklsGxrbMSPz-RmD",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "8JsOAaxBknmZUavIHocI": {
+        "id": "8JsOAaxBknmZUavIHocI",
+        "tableId": "myxNh3KgHobiYzPoWjYD",
+        "name": "error_message",
+        "dataType": "TEXT",
+        "options": 0
+      },
+      "E4j7bKoKYs7F016_1SVv": {
+        "id": "E4j7bKoKYs7F016_1SVv",
+        "tableId": "myxNh3KgHobiYzPoWjYD",
+        "name": "error_code",
+        "dataType": "TEXT",
+        "options": 0
+      },
+      "R-UObg3HVoYsn6sKEV4Q": {
+        "id": "R-UObg3HVoYsn6sKEV4Q",
+        "tableId": "myxNh3KgHobiYzPoWjYD",
+        "name": "status",
+        "dataType": "TEXT",
+        "default": "'pending'",
+        "options": 8
+      },
+      "bM9oBf3l4HA6z2zDBsCQ": {
+        "id": "bM9oBf3l4HA6z2zDBsCQ",
+        "tableId": "myxNh3KgHobiYzPoWjYD",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "bjv1Pcj_VFT6EBNrCFme": {
+        "id": "bjv1Pcj_VFT6EBNrCFme",
+        "tableId": "myxNh3KgHobiYzPoWjYD",
+        "name": "created_at",
+        "dataType": "TIMESTAMPTZ",
+        "default": "statement_timestamp()",
+        "options": 8
+      },
+      "lsRBqAm6tCa2MRAK9eoC": {
+        "id": "lsRBqAm6tCa2MRAK9eoC",
+        "tableId": "myxNh3KgHobiYzPoWjYD",
+        "name": "booking_id",
+        "dataType": "BIGINT",
+        "options": 4
+      },
+      "mChSeZKdVbXTvt_bhPJd": {
+        "id": "mChSeZKdVbXTvt_bhPJd",
+        "tableId": "myxNh3KgHobiYzPoWjYD",
+        "name": "finished_at",
+        "dataType": "TIMESTAMPTZ",
+        "options": 0
+      },
+      "u-APYOujBdQu4p-dW0uE": {
+        "id": "u-APYOujBdQu4p-dW0uE",
+        "tableId": "myxNh3KgHobiYzPoWjYD",
+        "name": "attempts",
+        "dataType": "INTEGER",
+        "default": "0",
+        "options": 8
+      },
+      "0mf9R5dD4pZBMjdWM63-": {
+        "id": "0mf9R5dD4pZBMjdWM63-",
+        "tableId": "noMLb3gzhaXedGXi7K_A",
+        "name": "email",
+        "dataType": "TEXT",
+        "options": 12
+      },
+      "AUbLyVlcGk4kYeiLYu61": {
+        "id": "AUbLyVlcGk4kYeiLYu61",
+        "tableId": "noMLb3gzhaXedGXi7K_A",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "NKF7Sv99EdnFth7MvoOl": {
+        "id": "NKF7Sv99EdnFth7MvoOl",
+        "tableId": "noMLb3gzhaXedGXi7K_A",
+        "name": "full_name",
+        "dataType": "TEXT",
+        "options": 8
+      },
+      "8XC-vDDbtApCCPD0VPsy": {
+        "id": "8XC-vDDbtApCCPD0VPsy",
+        "tableId": "vEsShjVedJWSK_wIQxqm",
+        "name": "capacity",
+        "dataType": "SMALLINT",
+        "options": 8
+      },
+      "VtIDtUwP6sEk9bQoym0t": {
+        "id": "VtIDtUwP6sEk9bQoym0t",
+        "tableId": "vEsShjVedJWSK_wIQxqm",
+        "name": "id",
+        "dataType": "BIGINT",
+        "options": 11
+      },
+      "b1RPOncY6jZBW-PC0Syb": {
+        "id": "b1RPOncY6jZBW-PC0Syb",
+        "tableId": "vEsShjVedJWSK_wIQxqm",
+        "name": "name",
+        "dataType": "TEXT",
+        "options": 12
+      }
+    },
+    "relationshipEntities": {
+      "55kYQ7b9mkSEiFpRmfLL": {
+        "id": "55kYQ7b9mkSEiFpRmfLL",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "WBegBqGIzH7k6SGwPofD",
+          "columnIds": [
+            "s_RBowXcnFNf5qqgSko3",
+            "-9OUvNzAcwhbenR_rgfM"
+          ]
+        },
+        "end": {
+          "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+          "columnIds": [
+            "oYd7u8lMmJ7BpY_LvwPy",
+            "j7rThReC6bB0KBRV4JeQ"
+          ]
+        }
+      },
+      "5Crm1_HV-KrF4aTOcw0F": {
+        "id": "5Crm1_HV-KrF4aTOcw0F",
+        "relationshipType": 2,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "9Xy8O4MWsd1R36827gtt",
+          "columnIds": [
+            "OikPpgiuwL-aNmi4-eFX"
+          ]
+        },
+        "end": {
+          "tableId": "XcyEPklsGxrbMSPz-RmD",
+          "columnIds": [
+            "Vu48QXSMO8bRAp-DsmYX"
+          ]
+        }
+      },
+      "LGKQuUXCQbRhb18yv778": {
+        "id": "LGKQuUXCQbRhb18yv778",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "LCL8hKUylhLDUDTfeK4M",
+          "columnIds": [
+            "CBhNQPlJZQzh2qcLRYRv"
+          ]
+        },
+        "end": {
+          "tableId": "RJlZOPy9L84D8nEVAOs8",
+          "columnIds": [
+            "KVA4s02xA_XkHH_MHD9x"
+          ]
+        }
+      },
+      "NaiPCPwT2M8qCaBNxZ7M": {
+        "id": "NaiPCPwT2M8qCaBNxZ7M",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "LCL8hKUylhLDUDTfeK4M",
+          "columnIds": [
+            "CBhNQPlJZQzh2qcLRYRv"
+          ]
+        },
+        "end": {
+          "tableId": "WBegBqGIzH7k6SGwPofD",
+          "columnIds": [
+            "s_RBowXcnFNf5qqgSko3"
+          ]
+        }
+      },
+      "UfyeQCg5X0FdJLlozwc-": {
+        "id": "UfyeQCg5X0FdJLlozwc-",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "vEsShjVedJWSK_wIQxqm",
+          "columnIds": [
+            "VtIDtUwP6sEk9bQoym0t"
+          ]
+        },
+        "end": {
+          "tableId": "RJlZOPy9L84D8nEVAOs8",
+          "columnIds": [
+            "2CEQqBiYnszc0v_vUQxm"
+          ]
+        }
+      },
+      "bTnIK5YdqgafrKH-Ogrn": {
+        "id": "bTnIK5YdqgafrKH-Ogrn",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "noMLb3gzhaXedGXi7K_A",
+          "columnIds": [
+            "AUbLyVlcGk4kYeiLYu61"
+          ]
+        },
+        "end": {
+          "tableId": "WBegBqGIzH7k6SGwPofD",
+          "columnIds": [
+            "JjpEdo-CEh-BJdiPDa_d"
+          ]
+        }
+      },
+      "ktvjbsohh8Z3aP7XMNUJ": {
+        "id": "ktvjbsohh8Z3aP7XMNUJ",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "WBegBqGIzH7k6SGwPofD",
+          "columnIds": [
+            "-9OUvNzAcwhbenR_rgfM"
+          ]
+        },
+        "end": {
+          "tableId": "RA3LQrrSfW7hdyDU0W2L",
+          "columnIds": [
+            "TTRRaQRZfyBHyLuHGEq0"
+          ]
+        }
+      },
+      "lE07AqlkiN4cf8Hv6mF6": {
+        "id": "lE07AqlkiN4cf8Hv6mF6",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "RJlZOPy9L84D8nEVAOs8",
+          "columnIds": [
+            "KVA4s02xA_XkHH_MHD9x",
+            "HN8J-hv62wUV3hqsOmKE"
+          ]
+        },
+        "end": {
+          "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+          "columnIds": [
+            "oYd7u8lMmJ7BpY_LvwPy",
+            "Wigh5BUrOZObTEFnwAzW"
+          ]
+        }
+      },
+      "rmQbUFjPtc4oJRJu7b37": {
+        "id": "rmQbUFjPtc4oJRJu7b37",
+        "relationshipType": 2,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+          "columnIds": [
+            "j7rThReC6bB0KBRV4JeQ",
+            "Wigh5BUrOZObTEFnwAzW"
+          ]
+        },
+        "end": {
+          "tableId": "9Xy8O4MWsd1R36827gtt",
+          "columnIds": [
+            "eC2eeJFdI5hr1UBxnA73",
+            "A1xSAMMfpX93pKam97xH"
+          ]
+        }
+      },
+      "sNdgzttxg6If1lLUn_I1": {
+        "id": "sNdgzttxg6If1lLUn_I1",
+        "relationshipType": 2,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "WBegBqGIzH7k6SGwPofD",
+          "columnIds": [
+            "-9OUvNzAcwhbenR_rgfM"
+          ]
+        },
+        "end": {
+          "tableId": "myxNh3KgHobiYzPoWjYD",
+          "columnIds": [
+            "lsRBqAm6tCa2MRAK9eoC"
+          ]
+        }
+      },
+      "t6XunJuaGnNrZhfM1IWN": {
+        "id": "t6XunJuaGnNrZhfM1IWN",
+        "relationshipType": 4,
+        "onDelete": 1,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "RJlZOPy9L84D8nEVAOs8",
+          "columnIds": [
+            "HN8J-hv62wUV3hqsOmKE"
+          ]
+        },
+        "end": {
+          "tableId": "IqvLMQMQARPsRkOwylEN",
+          "columnIds": [
+            "AlG-fRlqkBuN0b8Grunz"
+          ]
+        }
+      }
+    },
+    "indexEntities": {
+      "1GVLwtDiE7wOf6NJBEj2": {
+        "id": "1GVLwtDiE7wOf6NJBEj2",
+        "name": "booking_rooms_room_check_in_idx",
+        "tableId": "QjVZYNvH7bZ6OPaBBT8s",
+        "indexColumnIds": [
+          "4vmJl8AnVcuo3fK6PcmY",
+          "bMJpVJalqDD9P3hyw_LA"
+        ],
+        "unique": false
+      },
+      "6SKGJMEQCF8xyBcSzfjb": {
+        "id": "6SKGJMEQCF8xyBcSzfjb",
+        "name": "rooms_hotel_id_number_key",
+        "tableId": "RJlZOPy9L84D8nEVAOs8",
+        "indexColumnIds": [
+          "ehqRAxlIc1MzVCwB_Flk",
+          "YO3jNMQl0G7m6MXwEwye"
+        ],
+        "unique": true
+      },
+      "BX_qo0lLSCWO7wvkQc3t": {
+        "id": "BX_qo0lLSCWO7wvkQc3t",
+        "name": "booking_status_history_booking_idx",
+        "tableId": "RA3LQrrSfW7hdyDU0W2L",
+        "indexColumnIds": [
+          "8kJbSl9-1OYabA1LsysF",
+          "SKNoh09IfrQYWyM10yqN"
+        ],
+        "unique": false
+      },
+      "Ffk7ETNz4ppS97dMQBC_": {
+        "id": "Ffk7ETNz4ppS97dMQBC_",
+        "name": "bookings_hotel_status_idx",
+        "tableId": "WBegBqGIzH7k6SGwPofD",
+        "indexColumnIds": [
+          "xNmbTpEGDe0FplIZmHMW",
+          "62YwKRP99-ftZK99skyG",
+          "g9HReZ0y7bSjmogYg59X"
+        ],
+        "unique": false
+      },
+      "IhDM7Q3mKSVCi51gCRE6": {
+        "id": "IhDM7Q3mKSVCi51gCRE6",
+        "name": "booking_status_history_booking_id_new_status_key",
+        "tableId": "RA3LQrrSfW7hdyDU0W2L",
+        "indexColumnIds": [
+          "9Wy9M95akOHi6bw0BVET",
+          "IxNoDnLERKzXuJOoZrHi"
+        ],
+        "unique": true
+      },
+      "JZayL_sj7vrs0ulNRFH4": {
+        "id": "JZayL_sj7vrs0ulNRFH4",
+        "name": "room_stays_room_idx",
+        "tableId": "9Xy8O4MWsd1R36827gtt",
+        "indexColumnIds": [
+          "zB5H0RoX-8_wIiq9wtMm"
+        ],
+        "unique": false
+      },
+      "_65nEZ2jCuXS5vMbwdkQ": {
+        "id": "_65nEZ2jCuXS5vMbwdkQ",
+        "name": "bookings_hotel_id_id_key",
+        "tableId": "WBegBqGIzH7k6SGwPofD",
+        "indexColumnIds": [
+          "QNkn98q4ff3CJOs7TuzF",
+          "WGAWc9I57BRKrFXxZswX"
+        ],
+        "unique": true
+      },
+      "bOIRBXA8-NvYnfvJv9Cu": {
+        "id": "bOIRBXA8-NvYnfvJv9Cu",
+        "name": "rooms_hotel_id_id_key",
+        "tableId": "RJlZOPy9L84D8nEVAOs8",
+        "indexColumnIds": [
+          "vxHz0CJ-noNkNwHcQyIR",
+          "uJ5ASozCK0BNXPlMjUel"
+        ],
+        "unique": true
+      },
+      "elMmPLjPI2sBENqsjUC3": {
+        "id": "elMmPLjPI2sBENqsjUC3",
+        "name": "room_stays_booking_id_room_id_key",
+        "tableId": "9Xy8O4MWsd1R36827gtt",
+        "indexColumnIds": [
+          "lPWpCd45tKHW3XNdRpfu",
+          "j5SXa1jY1vXBhQtP9Jx0"
+        ],
+        "unique": true
+      },
+      "iMHtF3CLbQgphLB9VzeE": {
+        "id": "iMHtF3CLbQgphLB9VzeE",
+        "name": "housekeeping_tasks_status_idx",
+        "tableId": "XcyEPklsGxrbMSPz-RmD",
+        "indexColumnIds": [
+          "heuRXicreMX5EMJsbt6q",
+          "rPg9fJ1ArDChsTickAjf",
+          "wrbfDtvVNaHXW531mKEi"
+        ],
+        "unique": false
+      }
+    },
+    "indexColumnEntities": {
+      "4vmJl8AnVcuo3fK6PcmY": {
+        "id": "4vmJl8AnVcuo3fK6PcmY",
+        "indexId": "1GVLwtDiE7wOf6NJBEj2",
+        "columnId": "Wigh5BUrOZObTEFnwAzW",
+        "orderType": 1
+      },
+      "bMJpVJalqDD9P3hyw_LA": {
+        "id": "bMJpVJalqDD9P3hyw_LA",
+        "indexId": "1GVLwtDiE7wOf6NJBEj2",
+        "columnId": "-k1La_sxDOWbvr7iDxyV",
+        "orderType": 1
+      },
+      "YO3jNMQl0G7m6MXwEwye": {
+        "id": "YO3jNMQl0G7m6MXwEwye",
+        "indexId": "6SKGJMEQCF8xyBcSzfjb",
+        "columnId": "JOxwFdny_qNm9M0w1uEw",
+        "orderType": 1
+      },
+      "ehqRAxlIc1MzVCwB_Flk": {
+        "id": "ehqRAxlIc1MzVCwB_Flk",
+        "indexId": "6SKGJMEQCF8xyBcSzfjb",
+        "columnId": "KVA4s02xA_XkHH_MHD9x",
+        "orderType": 1
+      },
+      "8kJbSl9-1OYabA1LsysF": {
+        "id": "8kJbSl9-1OYabA1LsysF",
+        "indexId": "BX_qo0lLSCWO7wvkQc3t",
+        "columnId": "TTRRaQRZfyBHyLuHGEq0",
+        "orderType": 1
+      },
+      "SKNoh09IfrQYWyM10yqN": {
+        "id": "SKNoh09IfrQYWyM10yqN",
+        "indexId": "BX_qo0lLSCWO7wvkQc3t",
+        "columnId": "ssGj7E3tndGE4LP-ga4R",
+        "orderType": 1
+      },
+      "62YwKRP99-ftZK99skyG": {
+        "id": "62YwKRP99-ftZK99skyG",
+        "indexId": "Ffk7ETNz4ppS97dMQBC_",
+        "columnId": "ZmAOi4Hr-eQDYKgvyeBC",
+        "orderType": 1
+      },
+      "g9HReZ0y7bSjmogYg59X": {
+        "id": "g9HReZ0y7bSjmogYg59X",
+        "indexId": "Ffk7ETNz4ppS97dMQBC_",
+        "columnId": "-9OUvNzAcwhbenR_rgfM",
+        "orderType": 1
+      },
+      "xNmbTpEGDe0FplIZmHMW": {
+        "id": "xNmbTpEGDe0FplIZmHMW",
+        "indexId": "Ffk7ETNz4ppS97dMQBC_",
+        "columnId": "s_RBowXcnFNf5qqgSko3",
+        "orderType": 1
+      },
+      "9Wy9M95akOHi6bw0BVET": {
+        "id": "9Wy9M95akOHi6bw0BVET",
+        "indexId": "IhDM7Q3mKSVCi51gCRE6",
+        "columnId": "TTRRaQRZfyBHyLuHGEq0",
+        "orderType": 1
+      },
+      "IxNoDnLERKzXuJOoZrHi": {
+        "id": "IxNoDnLERKzXuJOoZrHi",
+        "indexId": "IhDM7Q3mKSVCi51gCRE6",
+        "columnId": "UCprEvtlbKcGgmzkcMwm",
+        "orderType": 1
+      },
+      "zB5H0RoX-8_wIiq9wtMm": {
+        "id": "zB5H0RoX-8_wIiq9wtMm",
+        "indexId": "JZayL_sj7vrs0ulNRFH4",
+        "columnId": "A1xSAMMfpX93pKam97xH",
+        "orderType": 1
+      },
+      "QNkn98q4ff3CJOs7TuzF": {
+        "id": "QNkn98q4ff3CJOs7TuzF",
+        "indexId": "_65nEZ2jCuXS5vMbwdkQ",
+        "columnId": "s_RBowXcnFNf5qqgSko3",
+        "orderType": 1
+      },
+      "WGAWc9I57BRKrFXxZswX": {
+        "id": "WGAWc9I57BRKrFXxZswX",
+        "indexId": "_65nEZ2jCuXS5vMbwdkQ",
+        "columnId": "-9OUvNzAcwhbenR_rgfM",
+        "orderType": 1
+      },
+      "uJ5ASozCK0BNXPlMjUel": {
+        "id": "uJ5ASozCK0BNXPlMjUel",
+        "indexId": "bOIRBXA8-NvYnfvJv9Cu",
+        "columnId": "HN8J-hv62wUV3hqsOmKE",
+        "orderType": 1
+      },
+      "vxHz0CJ-noNkNwHcQyIR": {
+        "id": "vxHz0CJ-noNkNwHcQyIR",
+        "indexId": "bOIRBXA8-NvYnfvJv9Cu",
+        "columnId": "KVA4s02xA_XkHH_MHD9x",
+        "orderType": 1
+      },
+      "j5SXa1jY1vXBhQtP9Jx0": {
+        "id": "j5SXa1jY1vXBhQtP9Jx0",
+        "indexId": "elMmPLjPI2sBENqsjUC3",
+        "columnId": "A1xSAMMfpX93pKam97xH",
+        "orderType": 1
+      },
+      "lPWpCd45tKHW3XNdRpfu": {
+        "id": "lPWpCd45tKHW3XNdRpfu",
+        "indexId": "elMmPLjPI2sBENqsjUC3",
+        "columnId": "eC2eeJFdI5hr1UBxnA73",
+        "orderType": 1
+      },
+      "heuRXicreMX5EMJsbt6q": {
+        "id": "heuRXicreMX5EMJsbt6q",
+        "indexId": "iMHtF3CLbQgphLB9VzeE",
+        "columnId": "KgWMzn1_sF7INvxEEOjz",
+        "orderType": 1
+      },
+      "rPg9fJ1ArDChsTickAjf": {
+        "id": "rPg9fJ1ArDChsTickAjf",
+        "indexId": "iMHtF3CLbQgphLB9VzeE",
+        "columnId": "fTfQtXFytgpNmGue4Q4p",
+        "orderType": 1
+      },
+      "wrbfDtvVNaHXW531mKEi": {
+        "id": "wrbfDtvVNaHXW531mKEi",
+        "indexId": "iMHtF3CLbQgphLB9VzeE",
+        "columnId": "mBjqDOOCwsPiGwTX_B5s",
+        "orderType": 1
+      }
+    }
+  }
+}
