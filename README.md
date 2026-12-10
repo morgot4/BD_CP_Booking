@@ -38,6 +38,27 @@ uv run hotel-booking-worker
 
 Ручки доступны в Swagger UI по адресу `http://127.0.0.1:8000/docs`. Для сквозного сценария с готовыми номерами и гостями используйте [демонстрационные данные](#демонстрация-в-swagger-ui).
 
+## Запуск в Docker
+
+Compose запускает PostgreSQL, инициализацию очереди, API и воркер. При первом запуске PostgreSQL применяет `sql/schema.sql`, а данные сохраняются в именованном томе `postgres-data`.
+
+```bash
+if [ ! -e .env ]; then
+    (umask 077; printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 32)" > .env)
+fi
+docker compose up -d --build --wait
+```
+
+По умолчанию Swagger доступен на [localhost:8000/docs](http://127.0.0.1:8000/docs). Для публикации на другом порту укажите в `.env` значение `HTTP_LISTEN`. Например, `HTTP_LISTEN=25565` публикует API на порту 25565. PostgreSQL доступен внутри сети Compose.
+
+Демонстрационные данные загружаются один раз в пустую схему.
+
+```bash
+docker compose exec -T db psql -U hotel_booking -d hotel_booking -v ON_ERROR_STOP=1 < sql/demo_data.sql
+```
+
+Состояние сервисов и журнал обработки проверяются командами `docker compose ps` и `docker compose logs -f api worker`.
+
 ## Функциональные тесты
 
 Укажите PostgreSQL 16 и роль с правом `CREATEDB`. Каждый тест создаёт БД с уникальным именем, применяет схему и демонстрационные данные, запускает API и при необходимости воркер. После проверки эта БД удаляется. Тестовый запуск процессов рассчитан на Linux и macOS.

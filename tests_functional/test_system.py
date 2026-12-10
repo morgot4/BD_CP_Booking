@@ -3,6 +3,21 @@ import httpx
 from tests_functional.support import TestDatabase
 
 
+def test_root_redirects_to_swagger(api: httpx.Client) -> None:
+    response = api.get('/')
+
+    assert response.status_code == 307
+    assert response.headers['location'] == '/docs'
+
+
+def test_following_root_redirect_opens_swagger(api: httpx.Client) -> None:
+    response = api.get('/', follow_redirects=True)
+
+    assert response.status_code == 200
+    assert response.url.path == '/docs'
+    assert 'Swagger UI' in response.text
+
+
 def test_health_reports_an_available_database(api: httpx.Client) -> None:
     response = api.get('/health')
 
