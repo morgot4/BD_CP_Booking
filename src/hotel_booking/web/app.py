@@ -34,6 +34,13 @@ async def domain_error_handler(request: Request, error: Exception) -> JSONRespon
     )
 
 
-app: FastAPI = FastAPI(title='Бронирование гостиниц', lifespan=lifespan)
+app: FastAPI = FastAPI(
+    title='Бронирование гостиниц',
+    description=(
+        'В **catalog** можно найти номер и посмотреть тарифы, в **bookings** — подать и подтвердить заявку, '
+        'в **reception** оформить заезд, выезд и уборку. В **reports** доступны отчёты руководителя.'
+    ),
+    lifespan=lifespan,
+)
 app.add_exception_handler(DomainError, domain_error_handler)
 app.include_router(router)

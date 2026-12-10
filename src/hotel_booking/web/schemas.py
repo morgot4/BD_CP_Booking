@@ -153,7 +153,7 @@ class BookingCreateRequest(ApiModel):
 class BookingDecisionRequest(ApiModel):
     """Решение администратора по брони."""
 
-    decision: Literal[BookingStatus.confirmed, BookingStatus.cancelled]
+    decision: Annotated[Literal[BookingStatus.confirmed, BookingStatus.cancelled], Field(examples=['confirmed'])]
     """Подтверждение или отклонение брони."""
 
 
@@ -267,3 +267,40 @@ class HousekeepingResponse(ApiModel):
     """Дата и время начала уборки, если она началась."""
     completed_at: datetime | None
     """Дата и время завершения уборки, если она закончилась."""
+
+
+class DailyOccupancyResponse(ApiModel):
+    """Загрузка гостиницы на одну ночь."""
+
+    stay_date: date
+    """Дата начала ночи."""
+    total_rooms: int
+    """Число номеров в текущем каталоге гостиницы."""
+    booked_rooms: int
+    """Число номеров с действующей позицией брони на эту ночь."""
+    occupancy_percent: Decimal | None
+    """Процент забронированных номеров, если в гостинице есть номера."""
+
+
+class BookingValueResponse(ApiModel):
+    """Стоимость забронированных ночей для типа номера."""
+
+    room_type_id: int
+    """Идентификатор типа номера."""
+    room_type: str
+    """Текущее название типа номера."""
+    booked_nights: int
+    """Количество неотменённых ночей, попавших в период."""
+    total_amount: Decimal
+    """Сумма за эти ночи по зафиксированному в бронях тарифу."""
+
+
+class DailyStatusChangesResponse(ApiModel):
+    """Число записей журнала для одного статуса за день."""
+
+    event_date: date
+    """Дата записи в журнал по UTC."""
+    status: BookingStatus
+    """Статус, в который перешла бронь."""
+    event_count: int
+    """Количество записей об этом статусе за день."""

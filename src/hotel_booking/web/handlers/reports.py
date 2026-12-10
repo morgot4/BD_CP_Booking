@@ -1,0 +1,59 @@
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, Query
+
+from hotel_booking.services import reports
+from hotel_booking.web.dependencies import Connection, PathId
+from hotel_booking.web.mappers import response_list_mapper
+from hotel_booking.web.schemas import BookingValueResponse, DailyOccupancyResponse, DailyStatusChangesResponse
+
+ReportStart = Annotated[date, Query(description='Первый день периода.', examples=['2030-07-14'])]
+ReportEnd = Annotated[date, Query(description='Первый день после периода.', examples=['2030-07-18'])]
+
+router: APIRouter = APIRouter(prefix='/hotels/{hotel_id}/reports', tags=['reports'])
+
+
+@router.get('/occupancy', summary='Загрузка по дням')
+async def occupancy_by_day(
+    *,
+    connection: Connection,
+    hotel_id: PathId,
+    date_from: ReportStart,
+    date_to: ReportEnd,
+) -> list[DailyOccupancyResponse]:
+    """Посчитать долю забронированных номеров на каждую ночь периода."""
+    days = await reports.occupancy_by_day(
+        connection=connection, hotel_id=hotel_id, date_from=date_from, date_to=date_to
+    )
+    return response_list_mapper(model=DailyOccupancyResponse, entities=days)
+
+
+@router.get('/booking-value', summary='Стоимость забронированных ночей по типам номеров')
+async def booking_value_by_room_type(
+    *,
+    connection: Connection,
+    hotel_id: PathId,
+    date_from: ReportStart,
+    date_to: ReportEnd,
+) -> list[BookingValueResponse]:
+    """Суммировать согласованную стоимость неотменённых ночей в пределах периода."""
+    values = await reports.booking_value_by_room_type(
+        connection=connection, hotel_id=hotel_id, date_from=date_from, date_to=date_to
+    )
+    return response_list_mapper(model=BookingValueResponse, entities=values)
+
+
+@router.get('/status-changes', summary='Переходы бронирований по статусам')
+async def booking_status_changes_by_day(
+    *,
+    connection: Connection,
+    hotel_id: PathId,
+    date_from: ReportStart,
+    date_to: ReportEnd,
+) -> list[DailyStatusChangesResponse]:
+    """Подсчитать записи журнала по дате UTC и новому статусу брони."""
+    changes = await reports.booking_status_changes_by_day(
+        connection=connection, hotel_id=hotel_id, date_from=date_from, date_to=date_to
+    )
+    return response_list_mapper(model=DailyStatusChangesResponse, entities=changes)

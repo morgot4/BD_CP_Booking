@@ -1,0 +1,60 @@
+import httpx
+import pytest
+
+REPORTS_URL: str = '/api/v1/hotels/1/reports'
+PERIOD: dict[str, str] = {'date_from': '2030-07-14', 'date_to': '2030-07-18'}
+
+
+def test_occupancy_lists_every_night_and_excludes_cancelled_positions(api: httpx.Client) -> None:
+    response = api.get(f'{REPORTS_URL}/occupancy', params=PERIOD)
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {'stay_date': '2030-07-14', 'total_rooms': 3, 'booked_rooms': 1, 'occupancy_percent': '33.33'},
+        {'stay_date': '2030-07-15', 'total_rooms': 3, 'booked_rooms': 2, 'occupancy_percent': '66.67'},
+        {'stay_date': '2030-07-16', 'total_rooms': 3, 'booked_rooms': 1, 'occupancy_percent': '33.33'},
+        {'stay_date': '2030-07-17', 'total_rooms': 3, 'booked_rooms': 0, 'occupancy_percent': '0.00'},
+    ]
+
+
+def test_booking_value_clips_nights_and_uses_the_agreed_rate(api: httpx.Client) -> None:
+    rate = api.post('/api/v1/rooms/1/rates', json={'valid_from': '2030-07-13', 'nightly_rate': '4700.00'})
+    assert rate.status_code == 201
+
+    response = api.get(f'{REPORTS_URL}/booking-value', params=PERIOD)
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {'room_type_id': 1, 'room_type': 'Стандарт', 'booked_nights': 2, 'total_amount': '7000.00'},
+        {'room_type_id': 2, 'room_type': 'Семейный', 'booked_nights': 2, 'total_amount': '12200.00'},
+    ]
+
+
+def test_status_report_uses_history_instead_of_current_status(api: httpx.Client) -> None:
+    response = api.get(f'{REPORTS_URL}/status-changes', params=PERIOD)
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {'event_date': '2030-07-14', 'status': 'pending', 'event_count': 2},
+        {'event_date': '2030-07-14', 'status': 'confirmed', 'event_count': 1},
+        {'event_date': '2030-07-15', 'status': 'cancelled', 'event_count': 1},
+        {'event_date': '2030-07-16', 'status': 'checked_out', 'event_count': 1},
+    ]
+
+
+@pytest.mark.parametrize(
+    ('hotel_id', 'date_to', 'status', 'code'),
+    [(1, '2030-07-14', 422, 'invalid_report_period'), (999, '2030-07-18', 404, 'not_found')],
+)
+def test_report_rejects_invalid_period_or_missing_hotel(
+    *,
+    api: httpx.Client,
+    hotel_id: int,
+    date_to: str,
+    status: int,
+    code: str,
+) -> None:
+    response = api.get(f'/api/v1/hotels/{hotel_id}/reports/occupancy', params={**PERIOD, 'date_to': date_to})
+
+    assert response.status_code == status
+    assert response.json()['code'] == code

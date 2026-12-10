@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Body
 
 from hotel_booking.domain import BookingStatus
 from hotel_booking.services import bookings, jobs
@@ -15,9 +17,29 @@ from hotel_booking.web.schemas import (
 
 router: APIRouter = APIRouter(tags=['bookings'])
 
+DemoBookingRequest = Annotated[
+    BookingCreateRequest,
+    Body(
+        openapi_examples={
+            'demo': {
+                'summary': 'Две ночи в номере 102 гостиницы «Волга»',
+                'value': {
+                    'guest_id': 1,
+                    'hotel_id': 1,
+                    'room_ids': [2],
+                    'guest_count': 2,
+                    'check_in': '2030-07-15',
+                    'check_out': '2030-07-17',
+                },
+            },
+        },
+    ),
+]
 
-@router.post('/bookings')
-async def submit_booking(*, connection: Connection, request: BookingCreateRequest) -> BookingAcceptedResponse:
+
+@router.post('/bookings', summary='Поставить заявку на бронирование в очередь')
+async def submit_booking(*, connection: Connection, request: DemoBookingRequest) -> BookingAcceptedResponse:
+    """Принять заявку для обработки воркером."""
     await jobs.submit_booking(connection=connection, request=booking_request_mapper(request))
     return BookingAcceptedResponse(status='ok')
 

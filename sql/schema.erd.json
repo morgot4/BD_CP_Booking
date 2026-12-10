@@ -80,8 +80,8 @@
           "fXs5wDNR77Kf_ihVuoU8"
         ],
         "ui": {
-          "x": 46,
-          "y": 412
+          "x": -118.3678,
+          "y": 382.1153
         }
       },
       "IqvLMQMQARPsRkOwylEN": {
@@ -95,8 +95,8 @@
           "skbPXAM02VZaWpkUNOqH"
         ],
         "ui": {
-          "x": 46,
-          "y": 200
+          "x": -86.1833,
+          "y": 167.8168
         }
       },
       "LCL8hKUylhLDUDTfeK4M": {
@@ -109,8 +109,8 @@
           "Yyusyo2hD6hRFUVGuR1U"
         ],
         "ui": {
-          "x": 565,
-          "y": 30
+          "x": 504.0802,
+          "y": -137.8152
         }
       },
       "QjVZYNvH7bZ6OPaBBT8s": {
@@ -158,8 +158,8 @@
           "JOxwFdny_qNm9M0w1uEw"
         ],
         "ui": {
-          "x": 550,
-          "y": 200
+          "x": 494.8271,
+          "y": 165.5179
         }
       },
       "WBegBqGIzH7k6SGwPofD": {
@@ -191,14 +191,14 @@
           "AkFjelcChuFoSoyFzJth"
         ],
         "ui": {
-          "x": 46,
-          "y": 608
+          "x": -132.1609,
+          "y": 662.0229
         }
       },
       "myxNh3KgHobiYzPoWjYD": {
         "id": "myxNh3KgHobiYzPoWjYD",
         "name": "local_queue_booking_request",
-        "comment": "Результаты заявок на бронь",
+        "comment": "Локальная очередь обработки заявок",
         "columnIds": [
           "bM9oBf3l4HA6z2zDBsCQ",
           "R-UObg3HVoYsn6sKEV4Q",
@@ -210,8 +210,8 @@
           "8JsOAaxBknmZUavIHocI"
         ],
         "ui": {
-          "x": 1390,
-          "y": 30
+          "x": 1430.5801,
+          "y": 41.5944
         }
       },
       "noMLb3gzhaXedGXi7K_A": {
@@ -224,8 +224,8 @@
           "0mf9R5dD4pZBMjdWM63-"
         ],
         "ui": {
-          "x": 985,
-          "y": 30
+          "x": 988.4482,
+          "y": -90.6894
         }
       },
       "vEsShjVedJWSK_wIQxqm": {
@@ -238,8 +238,8 @@
           "8XC-vDDbtApCCPD0VPsy"
         ],
         "ui": {
-          "x": 62,
-          "y": 30
+          "x": 50.506,
+          "y": -112.5301
         }
       }
     },
