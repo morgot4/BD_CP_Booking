@@ -1,5 +1,4 @@
 from datetime import date
-from uuid import UUID
 
 import asyncpg
 
@@ -34,10 +33,6 @@ BOOKING_SUMMARY_SQL: str = """
 """
 
 
-async def booking_exists_for_request(*, connection: asyncpg.Connection, request_id: UUID) -> bool:
-    return await connection.fetchval('SELECT EXISTS (SELECT 1 FROM bookings WHERE request_id = $1)', request_id)
-
-
 async def has_bookings_from(*, connection: asyncpg.Connection, room_id: int, from_date: date) -> bool:
     return await connection.fetchval(
         'SELECT EXISTS (SELECT 1 FROM booking_rooms WHERE room_id = $1 AND cancelled_at IS NULL AND check_out > $2)',
@@ -52,14 +47,12 @@ async def create_booking(
     hotel_id: int,
     guest_id: int,
     guest_count: int,
-    request_id: UUID | None,
-) -> int | None:
+) -> int:
     return await connection.fetchval(
         """
         WITH inserted AS (
-            INSERT INTO bookings (hotel_id, guest_id, guest_count, request_id)
-            VALUES ($1, $2, $3, $4)
-            ON CONFLICT (request_id) DO NOTHING
+            INSERT INTO bookings (hotel_id, guest_id, guest_count)
+            VALUES ($1, $2, $3)
             RETURNING id
         )
         INSERT INTO booking_status_history (booking_id, previous_status, new_status, changed_by)
@@ -69,11 +62,11 @@ async def create_booking(
         hotel_id,
         guest_id,
         guest_count,
-        request_id,
     )
 
 
 async def notify_booking_reserved(*, connection: asyncpg.Connection, booking_id: int) -> None:
+    """Publish the reserved booking ID to active PostgreSQL listeners."""
     await connection.execute("SELECT pg_notify('booking_reserved', $1::bigint::text)", booking_id)
 
 

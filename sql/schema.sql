@@ -64,7 +64,6 @@ CREATE TABLE bookings (
     guest_count INTEGER NOT NULL CHECK (guest_count > 0),
     status booking_status NOT NULL DEFAULT 'pending',
     created_at TIMESTAMPTZ NOT NULL DEFAULT statement_timestamp(),
-    request_id UUID UNIQUE,
     UNIQUE (hotel_id, id)
 );
 
@@ -120,10 +119,7 @@ CREATE TABLE refunds (
     FOREIGN KEY (booking_id, payment_id) REFERENCES payments (booking_id, id),
     FOREIGN KEY (booking_id, room_id) REFERENCES booking_rooms (booking_id, room_id),
     CHECK ((reason = 'room_cancelled') = (room_id IS NOT NULL)),
-    CHECK ((status = 'completed') = (completed_at IS NOT NULL)),
-    CHECK ((status = 'completed') = (processed_by IS NOT NULL)),
-    CHECK (status = 'completed' OR provider_ref IS NULL),
-    CHECK (completed_at >= created_at)
+    CHECK ((status = 'completed') = (completed_at IS NOT NULL))
 );
 
 CREATE TABLE booking_status_history (

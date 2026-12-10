@@ -2,7 +2,6 @@ import asyncio
 import json
 import subprocess
 from contextlib import AbstractContextManager
-from uuid import uuid4
 
 import asyncpg
 import httpx
@@ -88,8 +87,13 @@ def test_competing_requests_create_one_booking(
     assert rejected.json()['code'] == 'rooms_unavailable'
     (booking,) = api.get('/api/v1/guests/1/bookings').json()
     assert (booking['id'], booking['status']) == (5, 'pending')
-    assert database.fetch(query="SELECT entrypoint, convert_from(payload, 'UTF8') AS payload FROM pgqueuer") == [
-        {'entrypoint': 'notify_booking_reserved', 'payload': '{"booking_id":5}'},
+    assert database.fetch(
+        query="""
+        SELECT entrypoint, (convert_from(payload, 'UTF8')::jsonb ->> 'booking_id')::bigint AS booking_id
+        FROM pgqueuer
+    """
+    ) == [
+        {'entrypoint': 'notify_booking_reserved', 'booking_id': 5},
     ]
     assert database.fetch(query='SELECT room_id FROM booking_rooms WHERE booking_id = 5') == [{'room_id': 2}]
 
@@ -97,20 +101,42 @@ def test_competing_requests_create_one_booking(
 async def _submit_competing_requests(*, api: httpx.Client, database: TestDatabase) -> list[httpx.Response]:
     connection = await asyncpg.connect(database.dsn)
     try:
-        async with httpx.AsyncClient(base_url=api.base_url, timeout=10, trust_env=False) as client, asyncio.TaskGroup() as group:
+        async with (
+            httpx.AsyncClient(base_url=api.base_url, timeout=10, trust_env=False) as client,
+            asyncio.TaskGroup() as group,
+        ):
             async with connection.transaction():
                 await connection.execute('SELECT id FROM rooms WHERE id = 2 FOR UPDATE')
                 first = group.create_task(client.post(BOOKINGS_URL, json=BOOKING_REQUEST))
                 second = group.create_task(client.post(BOOKINGS_URL, json=BOOKING_REQUEST))
-                async with asyncio.timeout(5):
-                    while await connection.fetchval("""
-                        SELECT count(*) FROM pg_stat_activity
-                        WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%FOR UPDATE%'
-                    """) < 2:
-                        await asyncio.sleep(0.025)
+                await _wait_for_room_lock(connection=connection)
         return [first.result(), second.result()]
     finally:
         await connection.close()
+
+
+async def _wait_for_room_lock(*, connection: asyncpg.Connection) -> None:
+    query = """
+        SELECT count(*) FROM pg_stat_activity
+        WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%FOR UPDATE%'
+    """
+    async with asyncio.timeout(5):
+        while True:
+            await connection.execute('SELECT pg_stat_clear_snapshot()')
+            if await connection.fetchval(query) == 2:
+                return
+            await asyncio.sleep(0.025)
+
+
+def test_non_overlapping_reservations_hold_the_same_room(*, api: httpx.Client) -> None:
+    _submit_booking(api)
+    next_stay = {**BOOKING_REQUEST, 'check_in': '2030-07-17', 'check_out': '2030-07-19'}
+
+    response = api.post(BOOKINGS_URL, json=next_stay)
+
+    assert response.status_code == 200
+    assert response.json() == {'status': 'ok'}
+    assert [booking['status'] for booking in api.get('/api/v1/guests/1/bookings').json()] == ['pending', 'pending']
 
 
 def test_redelivery_uses_the_committed_result(*, api: httpx.Client, database: TestDatabase, worker: Worker) -> None:
@@ -167,21 +193,6 @@ def test_pgqueuer_holds_a_job_after_two_retries(*, api: httpx.Client, database: 
     assert database.fetch(query=failed_jobs_sql) == [{'status': 'failed', 'attempts': 2}]
     assert api.get(f'{BOOKINGS_URL}/5').json()['status'] == 'pending'
     assert api.post(BOOKINGS_URL, json=BOOKING_REQUEST).json()['code'] == 'rooms_unavailable'
-
-
-def test_worker_finishes_booking_jobs_queued_by_the_previous_api(*, database: TestDatabase, worker: Worker) -> None:
-    request_id = str(uuid4())
-    payload = json.dumps({'request_id': request_id, 'request': BOOKING_REQUEST}).encode()
-    asyncio.run(publish_job(database=database, entrypoint='create_booking', payload=payload))
-
-    with worker:
-        _wait_for_empty_queue(database)
-        asyncio.run(publish_job(database=database, entrypoint='create_booking', payload=payload))
-        _wait_for_empty_queue(database)
-
-    assert database.fetch(query='SELECT id, request_id::text FROM bookings WHERE guest_id = 1') == [
-        {'id': 5, 'request_id': request_id},
-    ]
 
 
 def test_booking_checkout_starts_housekeeping_workflow(

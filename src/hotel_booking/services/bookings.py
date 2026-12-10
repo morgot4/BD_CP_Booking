@@ -1,5 +1,3 @@
-from uuid import UUID
-
 import asyncpg
 
 from hotel_booking.domain import (
@@ -56,27 +54,18 @@ async def quote_available_rooms(*, connection: asyncpg.Connection, request: Book
     return prices
 
 
-async def reserve_booking(
-    *, connection: asyncpg.Connection, request: BookingRequest, request_id: UUID | None = None
-) -> int | None:
-    """Reserve rooms in the caller's transaction and skip already processed legacy requests."""
+async def reserve_booking(*, connection: asyncpg.Connection, request: BookingRequest) -> int:
+    """Reserve rooms in the caller's transaction."""
     validate_request(request)
     await catalog.require_guest(connection=connection, guest_id=request.guest_id)
     await catalog_repo.lock_rooms(connection=connection, room_ids=request.room_ids)
-    if request_id is not None and await booking_repo.booking_exists_for_request(
-        connection=connection, request_id=request_id
-    ):
-        return None
     prices = await quote_available_rooms(connection=connection, request=request)
     booking_id = await booking_repo.create_booking(
         connection=connection,
         hotel_id=request.hotel_id,
         guest_id=request.guest_id,
         guest_count=request.guest_count,
-        request_id=request_id,
     )
-    if booking_id is None:
-        return None
     await booking_repo.create_positions(
         connection=connection,
         booking_id=booking_id,

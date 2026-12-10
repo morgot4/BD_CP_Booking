@@ -75,7 +75,6 @@
       "iMHtF3CLbQgphLB9VzeE",
       "1GVLwtDiE7wOf6NJBEj2",
       "JZayL_sj7vrs0ulNRFH4",
-      "L8o26NAtDT2PuOR3BWgT",
       "YNzTcJm6HnP7yeIIbQgw",
       "8ibdDd9WYJ1_izXek8rt",
       "ffIL-m6dKvUM7StBYcoN",
@@ -195,7 +194,6 @@
           "JjpEdo-CEh-BJdiPDa_d",
           "ZmAOi4Hr-eQDYKgvyeBC",
           "GydXZw6mLQvuT8X4hBQK",
-          "IP9OwuH8OQ4lYwiguNfT",
           "zaY8ddobTXMVC-uiT37A"
         ],
         "ui": {
@@ -639,14 +637,6 @@
         "name": "name",
         "dataType": "TEXT",
         "options": 12
-      },
-      "IP9OwuH8OQ4lYwiguNfT": {
-        "id": "IP9OwuH8OQ4lYwiguNfT",
-        "tableId": "WBegBqGIzH7k6SGwPofD",
-        "name": "request_id",
-        "dataType": "UUID",
-        "options": 0,
-        "comment": "ID заявки для защиты от повторного создания брони"
       },
       "MZr3NwpdkUwmvo9tok2i": {
         "id": "MZr3NwpdkUwmvo9tok2i",
@@ -1367,15 +1357,6 @@
         ],
         "unique": false
       },
-      "L8o26NAtDT2PuOR3BWgT": {
-        "id": "L8o26NAtDT2PuOR3BWgT",
-        "name": "bookings_request_id_key",
-        "tableId": "WBegBqGIzH7k6SGwPofD",
-        "indexColumnIds": [
-          "k1k9Q0p5YdNZ4JbhC-9f"
-        ],
-        "unique": true
-      },
       "YNzTcJm6HnP7yeIIbQgw": {
         "id": "YNzTcJm6HnP7yeIIbQgw",
         "name": "staff_members_hotel_idx",
@@ -1571,12 +1552,6 @@
         "id": "wrbfDtvVNaHXW531mKEi",
         "indexId": "iMHtF3CLbQgphLB9VzeE",
         "columnId": "mBjqDOOCwsPiGwTX_B5s",
-        "orderType": 1
-      },
-      "k1k9Q0p5YdNZ4JbhC-9f": {
-        "id": "k1k9Q0p5YdNZ4JbhC-9f",
-        "indexId": "L8o26NAtDT2PuOR3BWgT",
-        "columnId": "IP9OwuH8OQ4lYwiguNfT",
         "orderType": 1
       },
       "Qx3yqfvgpGH32c25BlLU": {
