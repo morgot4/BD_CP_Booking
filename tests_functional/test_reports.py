@@ -42,6 +42,41 @@ def test_status_report_uses_history_instead_of_current_status(api: httpx.Client)
     ]
 
 
+def test_payments_report_matches_settled_flows_by_utc_day(api: httpx.Client) -> None:
+    response = api.get(f'{REPORTS_URL}/payments', params={'date_from': '2030-07-12', 'date_to': '2030-07-16'})
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {'event_date': '2030-07-12', 'paid_amount': '10500.00', 'refunded_amount': '0.00', 'net_amount': '10500.00'},
+        {'event_date': '2030-07-13', 'paid_amount': '0.00', 'refunded_amount': '0.00', 'net_amount': '0.00'},
+        {'event_date': '2030-07-14', 'paid_amount': '8500.00', 'refunded_amount': '0.00', 'net_amount': '8500.00'},
+        {'event_date': '2030-07-15', 'paid_amount': '0.00', 'refunded_amount': '3500.00', 'net_amount': '-3500.00'},
+    ]
+
+
+def test_staff_report_includes_dismissed_employees_and_counts_actions(api: httpx.Client) -> None:
+    response = api.get(f'{REPORTS_URL}/staff-activity', params={'date_from': '2030-07-12', 'date_to': '2030-07-17'})
+
+    assert response.status_code == 200
+    assert [
+        (
+            row['staff_id'],
+            row['status_changes'],
+            row['check_ins'],
+            row['check_outs'],
+            row['cash_payments'],
+            row['refunds_completed'],
+            row['cleanings_completed'],
+        )
+        for row in response.json()
+    ] == [
+        (1, 4, 1, 1, 1, 1, 0),
+        (2, 0, 0, 0, 0, 0, 1),
+        (3, 0, 0, 0, 0, 0, 0),
+        (4, 0, 0, 0, 0, 0, 0),
+    ]
+
+
 @pytest.mark.parametrize(
     ('hotel_id', 'date_to', 'status', 'code'),
     [
@@ -49,7 +84,7 @@ def test_status_report_uses_history_instead_of_current_status(api: httpx.Client)
         pytest.param(999, '2030-07-18', 404, 'not_found', id='unknown-hotel'),
     ],
 )
-@pytest.mark.parametrize('report', ['occupancy', 'booking-value', 'status-changes'])
+@pytest.mark.parametrize('report', ['occupancy', 'booking-value', 'status-changes', 'payments', 'staff-activity'])
 def test_report_rejects_invalid_period_or_missing_hotel(
     *,
     api: httpx.Client,

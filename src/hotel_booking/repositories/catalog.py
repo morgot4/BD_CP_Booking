@@ -31,7 +31,7 @@ RATE_HISTORY_SQL: str = files('hotel_booking.repositories').joinpath('queries/ro
 RATE_ON_DATE_SQL: str = files('hotel_booking.repositories').joinpath('queries/room_rate_on_date.sql').read_text('utf-8')
 ROOM_QUOTES_SQL: str = """
     SELECT room.id AS room_id, room.hotel_id, room.number, hotel.name AS hotel_name, hotel.city,
-           room_type.name AS room_type, room_type.capacity, rate.nightly_rate
+           room_type.name AS room_type, room_type.capacity, rate.nightly_rate, room.decommissioned_on
     FROM rooms AS room
     JOIN hotels AS hotel ON hotel.id = room.hotel_id
     JOIN room_types AS room_type ON room_type.id = room.room_type_id
@@ -105,6 +105,11 @@ async def get_room(*, connection: asyncpg.Connection, room_id: int) -> Room | No
     return room_mapper(row) if row is not None else None
 
 
+async def lock_hotel_room(*, connection: asyncpg.Connection, hotel_id: int, room_id: int) -> Room | None:
+    row = await connection.fetchrow('SELECT * FROM rooms WHERE hotel_id = $1 AND id = $2 FOR UPDATE', hotel_id, room_id)
+    return room_mapper(row) if row is not None else None
+
+
 async def create_room(
     *,
     connection: asyncpg.Connection,
@@ -136,6 +141,18 @@ async def lock_rooms(*, connection: asyncpg.Connection, room_ids: list[int]) -> 
         room_ids,
     )
     return [row['id'] for row in rows]
+
+
+async def set_decommissioned_on(
+    *,
+    connection: asyncpg.Connection,
+    room_id: int,
+    decommissioned_on: date | None,
+) -> Room:
+    row = await connection.fetchrow(
+        'UPDATE rooms SET decommissioned_on = $2 WHERE id = $1 RETURNING *', room_id, decommissioned_on
+    )
+    return room_mapper(row)
 
 
 async def list_rates(*, connection: asyncpg.Connection, room_id: int) -> list[RateHistoryEntry]:
@@ -175,9 +192,24 @@ async def get_room_quotes(
     hotel_id: int,
     room_ids: list[int],
     check_in: date,
+    check_out: date,
 ) -> list[RoomQuote]:
-    query = f'{ROOM_QUOTES_SQL} WHERE room.hotel_id = $2 AND room.id = ANY($3::bigint[]) ORDER BY room.id'
-    rows = await connection.fetch(query, check_in, hotel_id, room_ids)
+    rows = await connection.fetch(
+        f"""
+        SELECT quote.*, EXISTS (
+            SELECT 1 FROM booking_rooms AS booked
+            WHERE booked.room_id = quote.room_id AND booked.cancelled_at IS NULL
+              AND booked.check_in < $4 AND booked.check_out > $1
+        ) AS has_conflict
+        FROM ({ROOM_QUOTES_SQL}) AS quote
+        WHERE quote.hotel_id = $2 AND quote.room_id = ANY($3::bigint[])
+        ORDER BY quote.room_id
+        """,
+        check_in,
+        hotel_id,
+        room_ids,
+        check_out,
+    )
     return [room_quote_mapper(row) for row in rows]
 
 
@@ -196,6 +228,7 @@ async def list_available_rooms(
         WHERE lower(quote.city) = lower($3)
           AND quote.capacity >= $4::integer
           AND quote.nightly_rate IS NOT NULL
+          AND (quote.decommissioned_on IS NULL OR $2::date <= quote.decommissioned_on)
           AND NOT EXISTS (
               SELECT 1 FROM booking_rooms AS booked
               WHERE booked.room_id = quote.room_id AND booked.cancelled_at IS NULL
@@ -212,14 +245,21 @@ async def list_available_rooms(
 
 
 async def get_guest(*, connection: asyncpg.Connection, guest_id: int) -> Guest | None:
-    row = await connection.fetchrow('SELECT id, full_name, email FROM guests WHERE id = $1', guest_id)
+    row = await connection.fetchrow('SELECT id, full_name, email, phone FROM guests WHERE id = $1', guest_id)
     return guest_mapper(row) if row is not None else None
 
 
-async def create_guest(*, connection: asyncpg.Connection, full_name: str, email: str) -> Guest | None:
+async def create_guest(
+    *,
+    connection: asyncpg.Connection,
+    full_name: str,
+    email: str,
+    phone: str | None,
+) -> Guest | None:
     row = await connection.fetchrow(
-        'INSERT INTO guests (full_name, email) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING RETURNING *',
+        'INSERT INTO guests (full_name, email, phone) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING *',
         full_name,
         email,
+        phone,
     )
     return guest_mapper(row) if row is not None else None

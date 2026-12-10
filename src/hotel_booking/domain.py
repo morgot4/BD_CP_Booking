@@ -30,6 +30,35 @@ class HousekeepingStatus(StrEnum):
     """Cleaning is complete."""
 
 
+class StaffRole(StrEnum):
+    """Role assigned to an employee in a hotel."""
+
+    administrator = 'administrator'
+    """Front desk employee."""
+    housekeeper = 'housekeeper'
+    """Employee responsible for cleaning."""
+    manager = 'manager'
+    """Hotel manager."""
+
+
+@dataclass(frozen=True, slots=True)
+class StaffMember:
+    """Employee of one hotel."""
+
+    id: int
+    """Employee identifier."""
+    hotel_id: int
+    """Hotel where the employee works."""
+    full_name: str
+    """Employee's full name."""
+    role: StaffRole
+    """Role at the hotel."""
+    hired_at: datetime
+    """Time when the employee was hired."""
+    dismissed_at: datetime | None
+    """Time when employment ended, when applicable."""
+
+
 @dataclass(frozen=True, slots=True)
 class Hotel:
     """Hotel catalog entry."""
@@ -66,6 +95,8 @@ class Room:
     """Room category identifier."""
     number: str
     """Room number within the hotel."""
+    decommissioned_on: date | None
+    """First day when this room is withdrawn from sale."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +109,8 @@ class Guest:
     """Guest's full name."""
     email: str
     """Guest's email address."""
+    phone: str | None
+    """Guest's phone number in international format."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,6 +149,10 @@ class RoomQuote:
     """Maximum number of guests in the room."""
     nightly_rate: Decimal | None
     """Price per night if a tariff exists for the check-in date."""
+    decommissioned_on: date | None
+    """First day when the room is unavailable for new bookings."""
+    has_conflict: bool
+    """Whether an uncancelled position overlaps the requested dates."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,12 +213,24 @@ class BookingSummary:
     """Guest responsible for the booking."""
     hotel_id: int
     """Hotel containing the booked rooms."""
+    guest_count: int
+    """Number of people staying under the booking."""
     status: BookingStatus
     """Current booking status."""
     created_at: datetime
     """Time when the booking was created."""
     total_amount: Decimal
     """Price of all uncancelled room positions."""
+
+
+@dataclass(frozen=True, slots=True)
+class LockedBooking:
+    """Booking state used inside transactions that lock the booking."""
+
+    hotel_id: int
+    """Hotel responsible for the booking."""
+    status: BookingStatus
+    """Status observed after acquiring the lock."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,6 +285,8 @@ class BookingStatusChange:
     """Status recorded by the change."""
     changed_at: datetime
     """Time when the status change was recorded."""
+    changed_by: int | None
+    """Employee responsible for the change, if applicable."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,6 +313,21 @@ class RoomStay:
     """Actual check-in time."""
     checked_out_at: datetime | None
     """Actual checkout time, if the guest has departed."""
+    checked_in_by: int
+    """Employee who registered the arrival."""
+    checked_out_by: int | None
+    """Employee who registered the departure, if applicable."""
+
+
+class RoomReadiness(StrEnum):
+    """Room state checked before a guest arrives."""
+
+    ready = 'ready'
+    """The room can be checked into."""
+    occupied = 'occupied'
+    """A previous stay is still open."""
+    cleaning_required = 'cleaning_required'
+    """A previous cleaning task is still open."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -286,6 +352,8 @@ class HousekeepingTask:
     """Time when cleaning started, if applicable."""
     completed_at: datetime | None
     """Time when cleaning finished, if applicable."""
+    assigned_to: int | None
+    """Employee who started the cleaning task."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -295,7 +363,7 @@ class DailyOccupancy:
     stay_date: date
     """Date on which the night begins."""
     total_rooms: int
-    """Number of rooms in the current hotel catalog."""
+    """Number of rooms in the hotel's inventory on this date."""
     booked_rooms: int
     """Number of rooms with a non-cancelled position on this night."""
     occupancy_percent: Decimal | None
@@ -326,6 +394,30 @@ class DailyBookingStatusChanges:
     """Status reached by the bookings."""
     event_count: int
     """Number of history entries for this status and day."""
+
+
+@dataclass(frozen=True, slots=True)
+class StaffActivity:
+    """Number of actions performed by one employee in the report period."""
+
+    staff_id: int
+    """Employee identifier."""
+    full_name: str
+    """Employee's full name."""
+    role: StaffRole
+    """Employee's role."""
+    status_changes: int
+    """Booking status transitions recorded by the employee."""
+    check_ins: int
+    """Arrivals registered by the employee."""
+    check_outs: int
+    """Departures registered by the employee."""
+    cleanings_completed: int
+    """Cleaning tasks completed by the employee."""
+    cash_payments: int
+    """Cash payments accepted by the employee."""
+    refunds_completed: int
+    """Refunds completed by the employee."""
 
 
 class DomainError(Exception):

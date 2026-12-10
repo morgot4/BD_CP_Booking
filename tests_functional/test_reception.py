@@ -5,31 +5,32 @@ API: str = '/api/v1'
 
 
 def test_check_in_for_a_confirmed_booking_opens_a_stay(api: httpx.Client) -> None:
-    response = api.post(f'{API}/bookings/2/rooms/3/check-in')
+    response = api.post(f'{API}/bookings/2/rooms/3/check-in', json={'staff_id': 1})
 
     assert response.status_code == 200
     stay = response.json()
     assert (stay['booking_id'], stay['room_id'], stay['checked_out_at']) == (2, 3, None)
     assert stay['checked_in_at'] is not None
+    assert stay['checked_in_by'] == 1
     assert api.get(f'{API}/bookings/2').json()['status'] == 'checked_in'
 
 
 def test_check_in_requires_a_confirmed_booking(api: httpx.Client) -> None:
-    response = api.post(f'{API}/bookings/4/rooms/4/check-in')
+    response = api.post(f'{API}/bookings/4/rooms/4/check-in', json={'staff_id': 5})
 
     assert response.status_code == 409
     assert response.json()['code'] == 'check_in_not_allowed'
 
 
 def test_check_out_without_check_in_is_rejected(api: httpx.Client) -> None:
-    response = api.post(f'{API}/bookings/2/rooms/3/check-out')
+    response = api.post(f'{API}/bookings/2/rooms/3/check-out', json={'staff_id': 1})
 
     assert response.status_code == 409
     assert response.json()['code'] == 'check_out_not_allowed'
 
 
 def test_check_out_after_departure_returns_existing_stay(api: httpx.Client) -> None:
-    response = api.post(f'{API}/bookings/1/rooms/1/check-out')
+    response = api.post(f'{API}/bookings/1/rooms/1/check-out', json={'staff_id': 1})
 
     assert response.status_code == 200
     assert response.json() == {
@@ -38,6 +39,8 @@ def test_check_out_after_departure_returns_existing_stay(api: httpx.Client) -> N
         'room_id': 1,
         'checked_in_at': '2030-07-13T13:00:00Z',
         'checked_out_at': '2030-07-16T08:00:00Z',
+        'checked_in_by': 1,
+        'checked_out_by': 1,
     }
 
 
@@ -53,7 +56,7 @@ def test_list_housekeeping_filters_by_status(*, api: httpx.Client, status: str, 
 
 
 def test_completed_housekeeping_cannot_be_reopened(api: httpx.Client) -> None:
-    response = api.patch(f'{API}/housekeeping-tasks/1', json={'status': 'in_progress'})
+    response = api.patch(f'{API}/housekeeping-tasks/1', json={'status': 'in_progress', 'staff_id': 2})
 
     assert response.status_code == 409
     assert response.json()['code'] == 'invalid_cleaning_state'

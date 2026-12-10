@@ -8,6 +8,7 @@ from hotel_booking.web.dependencies import Connection, PathId
 from hotel_booking.web.mappers import booking_details_mapper, booking_request_mapper, response_list_mapper
 from hotel_booking.web.schemas import (
     BookingAcceptedResponse,
+    BookingCancellationRequest,
     BookingCreateRequest,
     BookingDecisionRequest,
     BookingDetailsResponse,
@@ -37,9 +38,9 @@ DemoBookingRequest = Annotated[
 ]
 
 
-@router.post('/bookings', summary='Поставить заявку на бронирование в очередь')
+@router.post('/bookings', summary='Зарезервировать номера')
 async def submit_booking(*, connection: Connection, request: DemoBookingRequest) -> BookingAcceptedResponse:
-    """Принять заявку для обработки воркером."""
+    """Удержать номера на выбранные даты и поставить уведомление в очередь."""
     await jobs.submit_booking(connection=connection, request=booking_request_mapper(request))
     return BookingAcceptedResponse(status='ok')
 
@@ -80,17 +81,30 @@ async def decide_booking(
     booking_id: PathId,
     request: BookingDecisionRequest,
 ) -> BookingDetailsResponse:
-    details = await bookings.decide_booking(connection=connection, booking_id=booking_id, decision=request.decision)
+    details = await bookings.decide_booking(
+        connection=connection, booking_id=booking_id, decision=request.decision, staff_id=request.staff_id
+    )
     return booking_details_mapper(details)
 
 
 @router.post('/bookings/{booking_id}/cancel')
-async def cancel_booking(*, connection: Connection, booking_id: PathId) -> BookingDetailsResponse:
-    details = await bookings.cancel_booking(connection=connection, booking_id=booking_id)
+async def cancel_booking(
+    *, connection: Connection, booking_id: PathId, request: BookingCancellationRequest | None = None
+) -> BookingDetailsResponse:
+    details = await bookings.cancel_booking(
+        connection=connection, booking_id=booking_id, staff_id=request.staff_id if request is not None else None
+    )
     return booking_details_mapper(details)
 
 
 @router.post('/bookings/{booking_id}/rooms/{room_id}/cancel')
-async def cancel_room(*, connection: Connection, booking_id: PathId, room_id: PathId) -> BookingDetailsResponse:
-    details = await bookings.cancel_room(connection=connection, booking_id=booking_id, room_id=room_id)
+async def cancel_room(
+    *, connection: Connection, booking_id: PathId, room_id: PathId, request: BookingCancellationRequest | None = None
+) -> BookingDetailsResponse:
+    details = await bookings.cancel_room(
+        connection=connection,
+        booking_id=booking_id,
+        room_id=room_id,
+        staff_id=request.staff_id if request is not None else None,
+    )
     return booking_details_mapper(details)

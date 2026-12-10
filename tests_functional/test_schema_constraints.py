@@ -1,0 +1,65 @@
+import asyncpg
+import pytest
+
+from tests_functional.support import TestDatabase
+
+
+@pytest.mark.parametrize(
+    ('query', 'error'),
+    [
+        pytest.param(
+            """
+            INSERT INTO booking_rooms (booking_id, room_id, hotel_id, check_in, check_out, agreed_nightly_rate)
+            VALUES (2, 1, 1, '2030-07-14', '2030-07-15', 3500)
+            """,
+            asyncpg.ExclusionViolationError,
+            id='overlapping-room-dates',
+        ),
+        pytest.param(
+            "INSERT INTO payments (booking_id, amount, method) VALUES (2, 100, 'card')",
+            asyncpg.CheckViolationError,
+            id='card-payment-without-reference',
+        ),
+        pytest.param(
+            "INSERT INTO payments (booking_id, amount, method, accepted_by) VALUES (2, 100, 'cash', 1)",
+            asyncpg.CheckViolationError,
+            id='pending-cash-payment',
+        ),
+        pytest.param(
+            "INSERT INTO refunds (booking_id, payment_id, amount, reason) VALUES (2, 1, 100, 'overpayment')",
+            asyncpg.ForeignKeyViolationError,
+            id='payment-belongs-to-another-booking',
+        ),
+        pytest.param(
+            'UPDATE housekeeping_tasks SET completed_at = NULL WHERE id = 1',
+            asyncpg.CheckViolationError,
+            id='completed-cleaning-without-time',
+        ),
+    ],
+)
+def test_database_rejects_inconsistent_data(
+    *, database: TestDatabase, query: str, error: type[asyncpg.PostgresError]
+) -> None:
+    with pytest.raises(error):
+        database.execute(query)
+
+
+@pytest.mark.parametrize(
+    ('room_id', 'check_in', 'check_out'),
+    [
+        pytest.param(1, '2030-07-16', '2030-07-17', id='same-day-as-previous-checkout'),
+        pytest.param(2, '2030-07-14', '2030-07-15', id='overlaps-only-cancelled-position'),
+    ],
+)
+def test_database_accepts_non_conflicting_reservations(
+    *, database: TestDatabase, room_id: int, check_in: str, check_out: str
+) -> None:
+    database.execute(f"""
+        INSERT INTO booking_rooms (booking_id, room_id, hotel_id, check_in, check_out, agreed_nightly_rate)
+        VALUES (2, {room_id}, 1, '{check_in}', '{check_out}', 3500)
+    """)
+
+    assert database.fetch(query='SELECT room_id FROM booking_rooms WHERE booking_id = 2 ORDER BY room_id') == [
+        {'room_id': room_id},
+        {'room_id': 3},
+    ]
