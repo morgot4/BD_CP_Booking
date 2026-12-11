@@ -10,10 +10,12 @@
 
 ```bash
 if [ ! -e .env ]; then
-    (umask 077; printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 32)" > .env)
+    (umask 077; printf 'POSTGRES_PASSWORD=%s\nAPP_DB_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env)
 fi
 docker compose up -d --build --wait
 ```
+
+Сервис `migrate` применяет миграции от имени владельца БД и задаёт пароль роли `hotel_app`. API и воркер подключаются как `hotel_app`: у этой роли нет прав на DDL, журнал аудита и удаление финансовых записей. Если раньше вы запускали проект со старой схемой, удалите том командой `docker compose down -v`.
 
 Для первого запуска загрузите примеры в пустую БД.
 
@@ -32,12 +34,13 @@ docker compose exec -T db psql -U hotel_booking -d hotel_booking -v ON_ERROR_STO
 ```bash
 uv sync --locked
 createdb hotel_booking_demo
-psql -X -v ON_ERROR_STOP=1 -d hotel_booking_demo -f sql/schema.sql -f sql/demo_data.sql
-export DATABASE_URL='postgresql:///hotel_booking_demo'
-uv run --locked hotel-booking-init-queue
+DATABASE_URL='postgresql:///hotel_booking_demo' APP_DB_PASSWORD=app-password uv run --locked hotel-booking-migrate
+psql -X -v ON_ERROR_STOP=1 -d hotel_booking_demo -f sql/demo_data.sql
+DATABASE_URL='postgresql:///hotel_booking_demo' uv run --locked hotel-booking-init-queue
+export DATABASE_URL='postgresql://hotel_app:app-password@localhost/hotel_booking_demo'
 uv run --locked uvicorn hotel_booking.web.app:app --host 127.0.0.1
 ```
 
-В другом терминале запустите воркер командой `DATABASE_URL=postgresql:///hotel_booking_demo uv run --locked hotel-booking-worker`.
+Миграции создают роль `hotel_app`, поэтому владельцу БД нужно право `CREATEROLE`. В другом терминале запустите воркер командой `DATABASE_URL='postgresql://hotel_app:app-password@localhost/hotel_booking_demo' uv run --locked hotel-booking-worker`.
 
-[Схема связей](sql/schema.erd.json) · [SQL-схема](sql/schema.sql) · [Функциональные тесты](tests_functional)
+[Схема связей](sql/schema.erd.json) · [Миграции](src/hotel_booking/migrations) · [Функциональные тесты](tests_functional)
